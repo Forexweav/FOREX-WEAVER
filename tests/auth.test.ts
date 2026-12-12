@@ -1,0 +1,196 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import * as schema from "@/db/schema";
+import {
+  AuthError, consumeEmailToken, createSession, destroySession, login, registerUser,
+  requestPasswordReset, resetPassword, validateSession, verifyEmail, rateLimit,
+} from "@/lib/auth-service";
+import { decryptSecret, encryptSecret } from "@/lib/crypto";
+import { goodPassword, makeTestDb } from "./helpers";
+
+let db: Awaited<ReturnType<typeof makeTestDb>>;
+beforeAll(async () => { db = await makeTestDb(); });
+
+const reg = (n: string, extra: Record<string, unknown> = {}) =>
+  registerUser(db, { username: `user_${n}`, email: `u${n}@example.com`, password: goodPassword, ...extra }, { ip: `10.0.0.${n}` });
+
+describe("registration", () => {
+  it("creates a subscriber with a 7-day trial, demo mode and original loss defaults", async () => {
+    const { user } = await reg("1");
+    expect(user.role).toBe("subscriber");
+    expect(user.accountId).toMatch(/^FW-[A-Z2-9]{8}$/);
+    expect(user.passwordHash).toMatch(/^\$argon2id\$/);
+    const [sub] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.userId, user.id));
+    expect(sub.status).toBe("trial");
+    const days = (sub.trialEndsAt!.getTime() - sub.trialStartsAt!.getTime()) / 86_400_000;
+    expect(Math.round(days)).toBe(7);
+    const [risk] = await db.select().from(schema.accountRiskSettings).where(eq(schema.accountRiskSettings.userId, user.id));
+    expect(risk.activeMode).toBe("demo");
+    expect(risk.combinedDailyLossMinor).toBe(1500);
+    const engines = await db.select().from(schema.engineSettings).where(eq(schema.engineSettings.userId, user.id));
+    const byEngine = Object.fromEntries(engines.map((e) => [e.engine, e]));
+    expect(byEngine.swing.dailyLossLimitMinor).toBe(1000);
+    expect(byEngine.scalping.dailyLossLimitMinor).toBe(500);
+    expect(engines.every((e) => e.enabled === false)).toBe(true);
+  });
+
+  it("rejects duplicate email/username (case-insensitive) and weak passwords", async () => {
+    await reg("2");
+    await expect(registerUser(db, { username: "USER_2", email: "other@example.com", password: goodPassword })).rejects.toMatchObject({ code: "taken" });
+    await expect(registerUser(db, { username: "fresh", email: "U2@EXAMPLE.COM", password: goodPassword })).rejects.toMatchObject({ code: "taken" });
+    await expect(registerUser(db, { username: "weak", email: "weak@example.com", password: "short" })).rejects.toMatchObject({ code: "validation" });
+  });
+
+  it("attributes referrals, ignores unknown codes, and flags repeated sign-ups from one network", async () => {
+    const { user: referrer } = await reg("3");
+    const ctx = { ip: "203.0.113.9" };
+    for (let i = 0; i < 3; i++) {
+      await registerUser(db, { username: `ref_kid_${i}`, email: `kid${i}@example.com`, password: goodPassword, ref: referrer.referralCode }, ctx);
+    }
+    const rows = await db.select().from(schema.referrals).where(eq(schema.referrals.referrerUserId, referrer.id));
+    expect(rows).toHaveLength(3);
+    expect(rows.filter((r) => r.flagged)).toHaveLength(1);
+    const { user } = await registerUser(db, { username: "badref", email: "badref@example.com", password: goodPassword, ref: "NOPE1234" });
+    expect(user.referredByUserId).toBeNull();
+  });
+});
+
+describe("developer accounts", () => {
+  const env = {
+    OWNER_EMAIL: "owner@example.com",
+    DEVELOPER_ALLOWLIST: "d1@example.com,d2@example.com,d3@example.com,d4@example.com",
+    DEVELOPER_INVITE_CODE: "secret-invite",
+  } as unknown as NodeJS.ProcessEnv;
+  const dev = (email: string, code = "secret-invite") =>
+    registerUser(db, { username: `dev_${email.split("@")[0]}`, email, password: goodPassword }, { developerInviteCode: code, env });
+
+  it("rejects wrong invite codes and emails not on the allowlist", async () => {
+    await expect(dev("owner@example.com", "wrong")).rejects.toMatchObject({ code: "invalid_invite" });
+    await expect(dev("stranger@example.com")).rejects.toMatchObject({ code: "invalid_invite" });
+  });
+
+  it("gives permanent free access, makes the owner an owner, and caps accounts at five", async () => {
+    const owner = await dev("owner@example.com");
+    expect(owner.user.role).toBe("owner");
+    for (const e of ["d1", "d2", "d3", "d4"]) {
+      const { user } = await dev(`${e}@example.com`);
+      expect(user.role).toBe("developer");
+      const [sub] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.userId, user.id));
+      expect(sub.status).toBe("permanent");
+    }
+    const slots = await db.select().from(schema.developerSlots);
+    expect(slots.filter((s) => s.claimedByUserId)).toHaveLength(5);
+    // All five slots are claimed: a sixth person is refused even with a valid code and an allowlisted email.
+    const swapped = { ...env, DEVELOPER_ALLOWLIST: "d5@example.com,d2@example.com,d3@example.com,d4@example.com" } as NodeJS.ProcessEnv;
+    await expect(
+      registerUser(db, { username: "dev_sixth", email: "d5@example.com", password: goodPassword }, { developerInviteCode: "secret-invite", env: swapped }),
+    ).rejects.toMatchObject({ code: "developer_slots_full" });
+  });
+
+  it("refuses an allowlist larger than five", async () => {
+    const bad = { ...env, DEVELOPER_ALLOWLIST: "a@x.com,b@x.com,c@x.com,d@x.com,e@x.com" } as NodeJS.ProcessEnv;
+    await expect(
+      registerUser(db, { username: "toomany", email: "a@x.com", password: goodPassword }, { developerInviteCode: "secret-invite", env: bad }),
+    ).rejects.toThrow(/maximum is 5/);
+  });
+
+  it("public registration never creates a developer", async () => {
+    const { user } = await reg("40");
+    expect(user.role).toBe("subscriber");
+    expect(user.registeredViaDeveloperLink).toBe(false);
+  });
+});
+
+describe("login and sessions", () => {
+  it("logs in by email or username, validates and destroys sessions", async () => {
+    const { user } = await reg("5");
+    const a = await login(db, { identifier: "U5@example.com", password: goodPassword });
+    const b = await login(db, { identifier: "USER_5", password: goodPassword });
+    expect(a.user.id).toBe(user.id);
+    expect((await validateSession(db, a.session.token))?.id).toBe(user.id);
+    expect((await db.select().from(schema.sessions).where(eq(schema.sessions.userId, user.id)))[0].idHash).not.toBe(a.session.token);
+    await destroySession(db, a.session.token);
+    expect(await validateSession(db, a.session.token)).toBeNull();
+    expect(await validateSession(db, b.session.token)).not.toBeNull();
+    expect(await validateSession(db, "garbage")).toBeNull();
+  });
+
+  it("gives the same error for wrong password and unknown user", async () => {
+    await reg("6");
+    const wrong = await login(db, { identifier: "u6@example.com", password: "nope-nope-nope" }).catch((e) => e);
+    const none = await login(db, { identifier: "ghost@example.com", password: "nope-nope-nope" }).catch((e) => e);
+    expect(wrong).toBeInstanceOf(AuthError);
+    expect(wrong.message).toBe(none.message);
+  });
+
+  it("rate-limits repeated failures", async () => {
+    await reg("7");
+    let last: unknown;
+    for (let i = 0; i < 10; i++) last = await login(db, { identifier: "u7@example.com", password: "bad-bad-bad-bad" }).catch((e) => e);
+    expect(last).toMatchObject({ code: "rate_limited" });
+    // even the correct password is blocked while limited
+    await expect(login(db, { identifier: "u7@example.com", password: goodPassword })).rejects.toMatchObject({ code: "rate_limited" });
+  });
+
+  it("blocks suspended accounts, including existing sessions", async () => {
+    const { user } = await reg("8");
+    const { session } = await login(db, { identifier: "u8@example.com", password: goodPassword });
+    await db.update(schema.users).set({ status: "suspended" }).where(eq(schema.users.id, user.id));
+    expect(await validateSession(db, session.token)).toBeNull();
+    await expect(login(db, { identifier: "u8@example.com", password: goodPassword })).rejects.toMatchObject({ code: "suspended" });
+  });
+
+  it("expires sessions", async () => {
+    const { user } = await reg("9");
+    const { token } = await createSession(db, user.id);
+    await db.update(schema.sessions).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(schema.sessions.userId, user.id));
+    expect(await validateSession(db, token)).toBeNull();
+  });
+});
+
+describe("email verification and password recovery", () => {
+  it("verifies email once only", async () => {
+    const { user, verifyToken } = await reg("10");
+    await verifyEmail(db, verifyToken);
+    const [row] = await db.select().from(schema.users).where(eq(schema.users.id, user.id));
+    expect(row.emailVerifiedAt).not.toBeNull();
+    await expect(verifyEmail(db, verifyToken)).rejects.toMatchObject({ code: "invalid_token" });
+  });
+
+  it("resets the password, invalidates the token and signs out every session", async () => {
+    const { user } = await reg("11");
+    const { session } = await login(db, { identifier: "u11@example.com", password: goodPassword });
+    const req = await requestPasswordReset(db, "U11@example.com");
+    expect(req).not.toBeNull();
+    await resetPassword(db, req!.token, "a-brand-new-passphrase");
+    expect(await validateSession(db, session.token)).toBeNull();
+    await expect(resetPassword(db, req!.token, "another-passphrase-1")).rejects.toMatchObject({ code: "invalid_token" });
+    await expect(login(db, { identifier: "u11@example.com", password: goodPassword })).rejects.toMatchObject({ code: "invalid_credentials" });
+    expect((await login(db, { identifier: "u11@example.com", password: "a-brand-new-passphrase" })).user.id).toBe(user.id);
+  });
+
+  it("stays silent for unknown emails and rejects expired or wrong-type tokens", async () => {
+    expect(await requestPasswordReset(db, "nobody@example.com")).toBeNull();
+    const { verifyToken } = await reg("12");
+    await expect(consumeEmailToken(db, verifyToken, "reset_password")).rejects.toMatchObject({ code: "invalid_token" });
+    await db.update(schema.emailTokens).set({ expiresAt: new Date(Date.now() - 1000) });
+    await expect(verifyEmail(db, verifyToken)).rejects.toMatchObject({ code: "invalid_token" });
+  });
+});
+
+describe("rate limiter and credential encryption", () => {
+  it("allows up to the max then blocks", async () => {
+    const results = [];
+    for (let i = 0; i < 4; i++) results.push(await rateLimit(db, "t:k", 3, 60));
+    expect(results).toEqual([true, true, true, false]);
+  });
+
+  it("round-trips AES-256-GCM and detects tampering", () => {
+    process.env.CREDENTIAL_ENCRYPTION_KEY = "ab".repeat(32);
+    const ct = encryptSecret("investor-password");
+    expect(ct).not.toContain("investor");
+    expect(decryptSecret(ct)).toBe("investor-password");
+    const [iv, tag, data] = ct.split(".");
+    expect(() => decryptSecret([iv, tag, Buffer.from("x" + data).toString("base64url")].join("."))).toThrow();
+  });
+});
