@@ -486,3 +486,136 @@ export const auditLogs = pgTable(
   },
   (t) => [index("audit_logs_actor_idx").on(t.actorUserId), index("audit_logs_action_idx").on(t.action, t.createdAt)],
 );
+
+// ---------- Stage 2 / M3: trading platform backend (additive; demo-only) ----------
+export const ruleSetStatusEnum = pgEnum("rule_set_status", ["draft", "approved", "retired"]);
+export const signalStateEnum = pgEnum("signal_state", ["armed", "swept", "choch", "entry_zone", "expired", "invalidated"]);
+
+/** A Windows machine that runs MT5 terminals and workers. Authenticates with an HMAC secret (stored encrypted). */
+export const workerHosts = pgTable(
+  "worker_hosts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: varchar("name", { length: 80 }).notNull(),
+    /** AES-256-GCM ciphertext of the host's signing secret. The secret itself is shown once at creation. */
+    secretCiphertext: text("secret_ciphertext").notNull(),
+    active: boolean("active").notNull().default(true),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("worker_hosts_name_uq").on(t.name)],
+);
+
+/** Replay protection: each signed request carries a nonce that can be used once. */
+export const workerNonces = pgTable(
+  "worker_nonces",
+  {
+    hostId: uuid("host_id")
+      .notNull()
+      .references(() => workerHosts.id, { onDelete: "cascade" }),
+    nonce: varchar("nonce", { length: 64 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("worker_nonces_pk").on(t.hostId, t.nonce), index("worker_nonces_created_idx").on(t.createdAt)],
+);
+
+/** Which host runs which account. One host per account. */
+export const terminalAssignments = pgTable(
+  "terminal_assignments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    hostId: uuid("host_id")
+      .notNull()
+      .references(() => workerHosts.id, { onDelete: "cascade" }),
+    mt5AccountId: uuid("mt5_account_id")
+      .notNull()
+      .references(() => mt5Accounts.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("terminal_assignments_account_uq").on(t.mt5AccountId), index("terminal_assignments_host_idx").on(t.hostId)],
+);
+
+/** Latest heartbeat per host. A stale heartbeat is shown honestly as "unknown", never as healthy. */
+export const workerHeartbeats = pgTable("worker_heartbeats", {
+  hostId: uuid("host_id")
+    .primaryKey()
+    .references(() => workerHosts.id, { onDelete: "cascade" }),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+});
+
+/** Emergency stops. scope: global | host | user | engine. Checked before every order and signal. */
+export const killSwitches = pgTable(
+  "kill_switches",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scope: varchar("scope", { length: 10 }).notNull(),
+    hostId: uuid("host_id").references(() => workerHosts.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    engine: engineEnum("engine"),
+    reason: varchar("reason", { length: 300 }).notNull(),
+    active: boolean("active").notNull().default(true),
+    createdByUserId: uuid("created_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    clearedAt: timestamp("cleared_at", { withTimezone: true }),
+  },
+  (t) => [index("kill_switches_active_idx").on(t.active, t.scope)],
+);
+
+/**
+ * Versioned strategy definitions. Nothing may be "approved" without the owner approving it.
+ * A DB CHECK prevents any scalping rule set from being approved at all in Stage 2.
+ */
+export const ruleSetVersions = pgTable(
+  "rule_set_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    engine: engineEnum("engine").notNull(),
+    name: varchar("name", { length: 80 }).notNull(),
+    version: integer("version").notNull(),
+    status: ruleSetStatusEnum("status").notNull().default("draft"),
+    /** Parameters and definitions; contains only what the owner has approved once status = approved */
+    definition: jsonb("definition").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+    approvedByUserId: uuid("approved_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("rule_set_versions_uq").on(t.engine, t.name, t.version)],
+);
+
+/** Signal-only output: setups the engine has detected. No orders exist in Stage 2. */
+export const signals = pgTable(
+  "signals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    mt5AccountId: uuid("mt5_account_id").references(() => mt5Accounts.id, { onDelete: "set null" }),
+    engine: engineEnum("engine").notNull(),
+    ruleSetVersionId: uuid("rule_set_version_id").references(() => ruleSetVersions.id),
+    symbol: varchar("symbol", { length: 40 }).notNull(),
+    direction: varchar("direction", { length: 4 }).notNull(),
+    state: signalStateEnum("state").notNull(),
+    /** Deterministic id for the setup so reprocessing never creates duplicates */
+    setupKey: varchar("setup_key", { length: 120 }).notNull(),
+    details: jsonb("details").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+    detectedAt: timestamp("detected_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("signals_setup_key_uq").on(t.userId, t.setupKey, t.state), index("signals_user_idx").on(t.userId, t.detectedAt)],
+);
+
+/** Worker and engine event log (connection changes, rejections, kill-switch hits). */
+export const tradingEvents = pgTable(
+  "trading_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    hostId: uuid("host_id").references(() => workerHosts.id, { onDelete: "set null" }),
+    kind: varchar("kind", { length: 60 }).notNull(),
+    message: varchar("message", { length: 500 }).notNull(),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("trading_events_user_idx").on(t.userId, t.createdAt)],
+);

@@ -8,7 +8,7 @@ Responsive, installable (PWA) web platform for automated Smart Money Concepts tr
 |---|---|---|
 | 1 | Foundation: responsive PWA, registration/login, profiles, database, authentication | **Implemented and tested** |
 | — | Database schema for Stages 2–6 | **Implemented** (tables + migrations only; no features on top yet) |
-| 2 | MT5 connection, cloud execution, trading engines, SMC strategy, lot sizing, loss protection | Not started — see `docs/STAGE-1-REPORT.md` for what is needed first |
+| 2 | MT5 connection, cloud execution, trading engines, SMC strategy, lot sizing, loss protection | **In progress, demo-only and signal-only.** M3 (safety locks, worker channel) done on branch `stage-2/m3-platform-backend`; see `docs/STAGE-2-DESIGN.md` and `docs/STAGE-2-M3-REPORT.md` |
 | 3 | Subscriptions and payments | Not started |
 | 4 | Referrals and commissions | Not started |
 | 5 | Community, showcase, feedback, help | Not started |
