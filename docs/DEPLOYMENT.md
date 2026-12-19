@@ -12,7 +12,7 @@
 4. **HTTPS**: terminate TLS at a reverse proxy (Caddy, nginx, or your platform). The app sends HSTS. The proxy must set `X-Forwarded-For` / `X-Real-IP`; the app trusts those for rate limiting, so do not expose the app port directly to the internet.
 5. **Uploads**: `UPLOAD_DIR` must be on persistent storage and included in backups.
 6. **Email**: configure SMTP. Without it, emails only print to the log.
-7. **Developer registration**: set `OWNER_EMAIL`, `DEVELOPER_ALLOWLIST` (max five emails including the owner) and `DEVELOPER_INVITE_CODE`; share the private link `/register/developer?invite=<code>` only with those people. Rotate the code afterwards.
+7. **Developer registration**: sign in as the owner and open `/admin`. Generate an invitation from one of the five fixed developer slots. Each link is single-use, expires after 7 days, and may be bound to an email address. Share the raw link privately; generating a replacement invalidates the previous link. Only the token hash is stored.
 8. **Health**: monitor `GET /login` (200) and database connectivity until a dedicated health endpoint is added in Stage 6.
 
 The MT5 execution infrastructure is deployed separately (Stage 2) and is not part of this procedure.
