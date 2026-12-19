@@ -16,7 +16,6 @@ export default async function Dashboard() {
   const user = await requireUser();
   const db = getDb();
   const acct = await getAccount(db, user.id);
-  const sub = acct?.subscription;
   const [risk] = await db.select().from(schema.accountRiskSettings).where(eq(schema.accountRiskSettings.userId, user.id));
   const engines = await db.select().from(schema.engineSettings).where(eq(schema.engineSettings.userId, user.id));
   const latestAnnouncements = await db.select({ id: schema.announcements.id, title: schema.announcements.title, body: schema.announcements.body, createdAt: schema.announcements.createdAt }).from(schema.announcements).orderBy(desc(schema.announcements.createdAt)).limit(5);
@@ -26,7 +25,7 @@ export default async function Dashboard() {
   const e = Object.fromEntries(engines.map((x) => [x.engine, x]));
 
 
-  const subText = sub?.status === "permanent" ? "Free DEMO access" : "Access status unavailable";
+  const subText = "Free DEMO access — no subscription required";
 
   return (
     <Shell user={user}>
