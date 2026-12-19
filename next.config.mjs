@@ -10,6 +10,10 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["argon2", "pg"],
+  experimental: {
+    // Leave room for multipart form overhead around the application's 2 MB image cap.
+    serverActions: { bodySizeLimit: "3mb" },
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
