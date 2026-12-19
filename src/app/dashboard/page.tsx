@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { Shell } from "@/components/Shell";
 import { ActionForm } from "@/components/ActionForm";
@@ -18,9 +18,10 @@ export default async function Dashboard() {
   const sub = acct?.subscription;
   const [risk] = await db.select().from(schema.accountRiskSettings).where(eq(schema.accountRiskSettings.userId, user.id));
   const engines = await db.select().from(schema.engineSettings).where(eq(schema.engineSettings.userId, user.id));
-  const latestAnnouncements = await db.select({ id: schema.announcements.id, title: schema.announcements.title, body: schema.announcements.body, createdAt: schema.announcements.createdAt }).from(schema.announcements).orderBy(schema.announcements.createdAt).limit(5);
+  const latestAnnouncements = await db.select({ id: schema.announcements.id, title: schema.announcements.title, body: schema.announcements.body, createdAt: schema.announcements.createdAt }).from(schema.announcements).orderBy(desc(schema.announcements.createdAt)).limit(5);
+  const latestNotifications = await db.select({ id: schema.notifications.id, body: schema.notifications.body, createdAt: schema.notifications.createdAt }).from(schema.notifications).where(eq(schema.notifications.userId, user.id)).orderBy(desc(schema.notifications.createdAt)).limit(5);
   const e = Object.fromEntries(engines.map((x) => [x.engine, x]));
-  latestAnnouncements.reverse();
+
 
   const subText = sub?.status === "permanent" ? "Free DEMO access" : "Access status unavailable";
 
@@ -52,6 +53,11 @@ export default async function Dashboard() {
         <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Access</h2><p className="mt-1 text-lg">{subText}</p></section>
         <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Trading environment</h2><p className="mt-1 text-lg font-semibold uppercase">DEMO ONLY</p></section>
       </div>
+
+      {latestNotifications.length > 0 && <section className="card mt-4" aria-labelledby="notifications">
+        <h2 id="notifications" className="text-lg font-semibold">Account updates</h2>
+        <ul className="mt-3 space-y-3">{latestNotifications.map((item) => <li key={item.id} className="border-b border-slate-100 pb-3 text-sm last:border-0 dark:border-slate-800"><p>{item.body}</p><time className="mt-1 block text-xs text-slate-500">{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(item.createdAt)}</time></li>)}</ul>
+      </section>}
 
       {latestAnnouncements.length > 0 && <section className="card mt-4" aria-labelledby="announcements">
         <h2 id="announcements" className="text-lg font-semibold">Platform announcements</h2>
