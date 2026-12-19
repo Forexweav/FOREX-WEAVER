@@ -78,10 +78,9 @@ export default async function AdminDashboard() {
         <h2 className="mb-3 text-lg font-semibold">Worker host monitoring</h2>
         {workers.length ? <div className="space-y-3">{workers.map((host) => {
           const heartbeat = heartbeatByHost.get(host.id);
-          const fresh = heartbeat && Date.now() - heartbeat.getTime() <= 120_000;
-          return <div key={host.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 last:border-0 last:pb-0 dark:border-slate-800"><div><p className="font-medium">{host.name}</p><p className="text-xs text-slate-500">Last heartbeat: {dateLabel(heartbeat)}</p></div><span className={fresh && host.active ? "rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300"}>{!host.active ? "Disabled" : fresh ? "Recent heartbeat" : "Unknown / stale"}</span></div>;
+          return <div key={host.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 last:border-0 last:pb-0 dark:border-slate-800"><div><p className="font-medium">{host.name}</p><p className="text-xs text-slate-500">Last heartbeat recorded: {dateLabel(heartbeat)}</p></div><span className={host.active ? "rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300" : "rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300"}>{host.active ? (heartbeat ? "Enabled · heartbeat recorded" : "Enabled · unknown health") : "Disabled"}</span></div>;
         })}</div> : <p className="text-sm text-slate-600 dark:text-slate-400">No worker hosts have been registered.</p>}
-        <p className="mt-3 text-xs text-slate-500">Heartbeat freshness is informational only; a stale or missing heartbeat is never reported as healthy.</p>
+        <p className="mt-3 text-xs text-slate-500">A recorded heartbeat timestamp is not a health guarantee; missing telemetry is shown as unknown.</p>
       </section>
 
       <section className="card mt-4">
