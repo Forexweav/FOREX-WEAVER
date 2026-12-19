@@ -17,7 +17,7 @@ export default async function DeveloperRegister({ searchParams }: { searchParams
           <ActionForm action={registerDeveloperAction} submit="Create developer account">
             <input type="hidden" name="invite" value={invite} />
             <Field label="Username" name="username" autoComplete="username" maxLength={32} />
-            <Field label="Email (must be on the allowlist)" name="email" type="email" autoComplete="email" />
+            <Field label="Email address (must match the invitation, if assigned)" name="email" type="email" autoComplete="email" />
             <Field label="Password" name="password" type="password" autoComplete="new-password" hint="At least 10 characters" />
           </ActionForm>
         </div>
