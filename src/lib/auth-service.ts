@@ -84,14 +84,8 @@ export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterCo
   }
 
   let role: "owner" | "developer" | "subscriber" = "subscriber";
-  if (isDeveloperRoute) {
-    const expected = env.DEVELOPER_INVITE_CODE ?? "";
-    if (!expected || !safeEqual(expected, ctx.developerInviteCode ?? "")) {
-      throw new AuthError("invalid_invite", "This invitation is not valid");
-    }
-    const allowlist = developerEmailAllowlist(env);
-    if (!allowlist.includes(input.email)) throw new AuthError("invalid_invite", "This invitation is not valid");
-    role = env.OWNER_EMAIL && env.OWNER_EMAIL.trim().toLowerCase() === input.email ? "owner" : "developer";
+  if (isDeveloperRoute && (!ctx.developerInviteCode || ctx.developerInviteCode.length < 32 || ctx.developerInviteCode.length > 128)) {
+    throw new AuthError("invalid_invite", "This invitation is not valid");
   }
 
   const passwordHash = await hashPassword(input.password);
@@ -103,18 +97,24 @@ export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterCo
       .limit(1);
     if (clash.length) throw new AuthError("taken", "That username or email is not available");
 
-    // Claim a developer slot atomically; the row lock makes the cap of five race-safe.
+    // Each invitation is bound to one slot and consumed atomically exactly once.
     let slot: number | null = null;
     if (isDeveloperRoute) {
-      const free = await tx
-        .select({ slot: developerSlots.slot })
-        .from(developerSlots)
-        .where(isNull(developerSlots.claimedByUserId))
-        .orderBy(developerSlots.slot)
-        .limit(1)
-        .for("update");
-      if (!free.length) throw new AuthError("developer_slots_full", "All developer accounts are already in use");
-      slot = free[0].slot;
+      const [invitation] = await tx.select({
+        slot: developerSlots.slot,
+        invitedEmail: developerSlots.invitedEmail,
+      }).from(developerSlots)
+        .where(and(
+          eq(developerSlots.inviteTokenHash, sha256Hex(ctx.developerInviteCode!)),
+          isNull(developerSlots.claimedByUserId),
+          gt(developerSlots.inviteExpiresAt, new Date()),
+        )).for("update").limit(1);
+      if (!invitation) throw new AuthError("invalid_invite", "This invitation is invalid, expired or already used");
+      if (invitation.invitedEmail && invitation.invitedEmail !== input.email) {
+        throw new AuthError("invalid_invite", "This invitation was issued for a different email address");
+      }
+      slot = invitation.slot;
+      role = env.OWNER_EMAIL && env.OWNER_EMAIL.trim().toLowerCase() === input.email ? "owner" : "developer";
     }
 
     let referrer: { id: string } | undefined;
@@ -139,7 +139,7 @@ export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterCo
       .returning();
 
     if (slot !== null) {
-      await tx.update(developerSlots).set({ claimedByUserId: user.id, email: user.emailLower }).where(eq(developerSlots.slot, slot));
+      await tx.update(developerSlots).set({ claimedByUserId: user.id, email: user.emailLower, inviteTokenHash: null, inviteExpiresAt: null }).where(eq(developerSlots.slot, slot));
     }
 
     await tx.insert(profiles).values({ userId: user.id, displayName: input.username });
