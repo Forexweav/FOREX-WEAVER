@@ -21,7 +21,7 @@
 
 - Malware scanning of uploads (hook point is marked in `src/lib/uploads.ts`; integrate ClamAV before accepting profit screenshots, Stage 5)
 - CSRF: Next.js server actions enforce same-origin; add explicit tokens for any new non-action POST endpoints
-- Role-based admin permissions and admin audit views (Stage 6)
+- Fine-grained developer permissions for scoped workflows (future stage); current `/admin` routes and admin server actions are owner-only, with owner-facing audit activity views implemented.
 - Two-factor authentication (recommended before enabling real-money trading)
 - Payment webhook signature verification (Stage 3)
 
