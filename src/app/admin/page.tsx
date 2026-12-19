@@ -1,4 +1,5 @@
 import { count, desc, eq, isNotNull } from "drizzle-orm";
+import Link from "next/link";
 import { ActionForm, Field, TextArea } from "@/components/ActionForm";
 import { publishAnnouncementAdminAction, updateFeedbackAdminAction, updatePlatformSettingAdminAction } from "@/app/admin/actions";
 import { getDb, schema } from "@/db";
@@ -54,6 +55,8 @@ export default async function AdminDashboard() {
         <h1 className="mt-1 text-2xl font-bold">Platform administration</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Owner tools for account oversight, feedback, announcements and support details. Payment, withdrawal and trading controls remain disabled.</p>
       </div>
+
+      <section className="card mt-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">User management</h2><p className="text-sm text-slate-600 dark:text-slate-400">Search accounts, inspect details and manage safe access controls.</p></div><Link className="btn" href="/admin/users">Open user directory</Link></section>
 
       <section aria-label="Platform overview" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {metrics.map(([label, value]) => (
