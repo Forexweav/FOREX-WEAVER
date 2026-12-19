@@ -2,10 +2,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import {
-  AuthError, consumeEmailToken, createSession, destroySession, login, registerUser,
+  AuthError, consumeEmailToken, createSession, destroySession, login, registerUser, developerEmailAllowlist,
   requestPasswordReset, resetPassword, validateSession, verifyEmail, rateLimit,
 } from "@/lib/auth-service";
-import { decryptSecret, encryptSecret } from "@/lib/crypto";
+import { decryptSecret, encryptSecret, sha256Hex } from "@/lib/crypto";
 import { goodPassword, makeTestDb } from "./helpers";
 
 let db: Awaited<ReturnType<typeof makeTestDb>>;
@@ -56,42 +56,44 @@ describe("registration", () => {
 });
 
 describe("developer accounts", () => {
-  const env = {
-    OWNER_EMAIL: "owner@example.com",
-    DEVELOPER_ALLOWLIST: "d1@example.com,d2@example.com,d3@example.com,d4@example.com",
-    DEVELOPER_INVITE_CODE: "secret-invite",
-  } as unknown as NodeJS.ProcessEnv;
-  const dev = (email: string, code = "secret-invite") =>
-    registerUser(db, { username: `dev_${email.split("@")[0]}`, email, password: goodPassword }, { developerInviteCode: code, env });
+  const env = { OWNER_EMAIL: "owner@example.com", DEVELOPER_ALLOWLIST: "d1@example.com,d2@example.com,d3@example.com,d4@example.com" } as unknown as NodeJS.ProcessEnv;
+  const tokenFor = (slot: number) => `developer-slot-token-${String(slot).padEnd(24, "x")}`;
+  async function issue(slot: number, email: string) {
+    const token = tokenFor(slot);
+    await db.update(schema.developerSlots).set({ invitedEmail: email, inviteTokenHash: sha256Hex(token), inviteExpiresAt: new Date(Date.now() + 60_000) }).where(eq(schema.developerSlots.slot, slot));
+    return token;
+  }
+  const dev = async (slot: number, email: string) => {
+    const token = await issue(slot, email);
+    return registerUser(db, { username: `dev_${email.split("@")[0]}`, email, password: goodPassword }, { developerInviteCode: token, env });
+  };
 
-  it("rejects wrong invite codes and emails not on the allowlist", async () => {
-    await expect(dev("owner@example.com", "wrong")).rejects.toMatchObject({ code: "invalid_invite" });
-    await expect(dev("stranger@example.com")).rejects.toMatchObject({ code: "invalid_invite" });
+  it("rejects wrong, expired and email-mismatched invitations", async () => {
+    const token = await issue(1, "owner@example.com");
+    await expect(registerUser(db, { username: "bad_invite", email: "owner@example.com", password: goodPassword }, { developerInviteCode: "wrong-token-value-that-is-long-enough-to-pass-format", env })).rejects.toMatchObject({ code: "invalid_invite" });
+    await expect(registerUser(db, { username: "wrong_email", email: "stranger@example.com", password: goodPassword }, { developerInviteCode: token, env })).rejects.toMatchObject({ code: "invalid_invite" });
+    await db.update(schema.developerSlots).set({ inviteExpiresAt: new Date(Date.now() - 1000) }).where(eq(schema.developerSlots.slot, 1));
+    await expect(registerUser(db, { username: "expired", email: "owner@example.com", password: goodPassword }, { developerInviteCode: token, env })).rejects.toMatchObject({ code: "invalid_invite" });
   });
 
-  it("gives permanent free access, makes the owner an owner, and caps accounts at five", async () => {
-    const owner = await dev("owner@example.com");
+  it("gives permanent free access, makes the owner an owner, and enforces five one-time slots", async () => {
+    const owner = await dev(1, "owner@example.com");
     expect(owner.user.role).toBe("owner");
-    for (const e of ["d1", "d2", "d3", "d4"]) {
-      const { user } = await dev(`${e}@example.com`);
+    for (const [slot, email] of [[2, "d1@example.com"], [3, "d2@example.com"], [4, "d3@example.com"], [5, "d4@example.com"]] as const) {
+      const { user } = await dev(slot, email);
       expect(user.role).toBe("developer");
       const [sub] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.userId, user.id));
       expect(sub.status).toBe("permanent");
     }
     const slots = await db.select().from(schema.developerSlots);
-    expect(slots.filter((s) => s.claimedByUserId)).toHaveLength(5);
-    // All five slots are claimed: a sixth person is refused even with a valid code and an allowlisted email.
-    const swapped = { ...env, DEVELOPER_ALLOWLIST: "d5@example.com,d2@example.com,d3@example.com,d4@example.com" } as NodeJS.ProcessEnv;
-    await expect(
-      registerUser(db, { username: "dev_sixth", email: "d5@example.com", password: goodPassword }, { developerInviteCode: "secret-invite", env: swapped }),
-    ).rejects.toMatchObject({ code: "developer_slots_full" });
+    expect(slots.filter((slot) => slot.claimedByUserId)).toHaveLength(5);
+    await expect(registerUser(db, { username: "dev_sixth", email: "d5@example.com", password: goodPassword }, { developerInviteCode: tokenFor(6), env })).rejects.toMatchObject({ code: "invalid_invite" });
+    await expect(registerUser(db, { username: "replay", email: "replay@example.com", password: goodPassword }, { developerInviteCode: tokenFor(1), env })).rejects.toMatchObject({ code: "invalid_invite" });
   });
 
-  it("refuses an allowlist larger than five", async () => {
+  it("refuses an allowlist larger than five", () => {
     const bad = { ...env, DEVELOPER_ALLOWLIST: "a@x.com,b@x.com,c@x.com,d@x.com,e@x.com" } as NodeJS.ProcessEnv;
-    await expect(
-      registerUser(db, { username: "toomany", email: "a@x.com", password: goodPassword }, { developerInviteCode: "secret-invite", env: bad }),
-    ).rejects.toThrow(/maximum is 5/);
+    expect(() => developerEmailAllowlist(bad)).toThrow(/maximum is 5/);
   });
 
   it("public registration never creates a developer", async () => {
