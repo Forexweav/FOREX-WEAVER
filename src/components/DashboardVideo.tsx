@@ -48,7 +48,7 @@ export function DashboardVideo() {
     <>
       <video
         ref={videoRef}
-        className="absolute inset-0 h-full w-full object-cover object-top"
+        className="absolute inset-0 h-full w-full object-contain object-center"
         src="/VID-20261219-WA0127.mp4"
         autoPlay
         muted
