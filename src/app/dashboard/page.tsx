@@ -29,9 +29,39 @@ export default async function Dashboard() {
   return (
     <Shell user={user}>
       <section className="relative mb-5 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 px-5 py-8 text-center text-white shadow-lg sm:px-8 sm:py-10" aria-labelledby="welcome-title">
-        <svg aria-hidden="true" viewBox="0 0 720 190" preserveAspectRatio="none" className="welcome-chart pointer-events-none absolute inset-0 h-full w-full opacity-[0.22]">
-          <path d="M0 150 L55 132 L95 143 L145 88 L190 106 L235 68 L280 91 L325 52 L370 75 L420 35 L465 58 L510 24 L555 47 L605 15 L650 36 L720 8" fill="none" stroke="#34d399" strokeWidth="2" />
-          {Array.from({ length: 16 }, (_, i) => <g key={i} stroke="#94a3b8" strokeWidth="2"><path d={"M" + (35 + i * 44) + " " + (45 + (i % 4) * 17) + " v" + (55 + (i % 3) * 13)} /><rect x={29 + i * 44} y={66 + (i % 4) * 17} width="12" height={24 + (i % 3) * 8} fill="#34d399" fillOpacity=".65" /></g>)}
+        <svg aria-hidden="true" viewBox="0 0 720 190" preserveAspectRatio="none" className="welcome-chart pointer-events-none absolute inset-0 h-full w-full opacity-[0.38]">
+          <defs>
+            <linearGradient id="welcome-ob-fill" x1="0" x2="1"><stop offset="0" stopColor="#38bdf8" stopOpacity=".04" /><stop offset="1" stopColor="#38bdf8" stopOpacity=".24" /></linearGradient>
+          </defs>
+          <g className="welcome-grid" stroke="#64748b" strokeOpacity=".2" strokeWidth="1">
+            <path d="M0 45H720 M0 90H720 M0 135H720 M120 0V190 M240 0V190 M360 0V190 M480 0V190 M600 0V190" />
+          </g>
+          <rect x="438" y="87" width="82" height="31" rx="3" fill="url(#welcome-ob-fill)" stroke="#38bdf8" strokeDasharray="5 4" />
+          <path className="welcome-level welcome-liquidity" d="M12 166H210" />
+          <path className="welcome-level welcome-bos" d="M280 91H410" />
+          <path className="welcome-price-path" d="M20 145 L56 137 L92 147 L128 151 L164 174 L200 145 L236 128 L272 113 L308 91 L344 74 L380 80 L416 96 L452 110 L488 101 L524 88 L560 73 L596 57 L632 39 L668 24" />
+          {[
+            [30,130,158,140,148],[66,126,150,148,132],[102,128,156,132,145],[138,136,166,145,153],
+            [174,145,178,153,160],[210,138,166,160,143],[246,120,150,143,126],[282,105,134,126,111],
+            [318,80,120,111,88],[354,68,100,88,74],[390,62,90,74,80],[426,72,105,80,96],
+            [462,85,120,96,110],[498,88,116,110,98],[534,75,105,98,82],[570,60,90,82,66],
+            [606,42,75,66,49],[642,25,58,49,32]
+          ].map(([x, high, low, open, close], i) => {
+            const bullish = close < open;
+            const bodyY = Math.min(open, close);
+            const bodyHeight = Math.max(5, Math.abs(close - open));
+            return <g key={x} className={`welcome-candle ${bullish ? "is-bullish" : "is-bearish"}`} style={{ animationDelay: `${i * 0.22}s` }}>
+              <path d={`M${x} ${high}V${low}`} />
+              <rect x={x - 6} y={bodyY} width="12" height={bodyHeight} rx="1" />
+            </g>;
+          })}
+          <g className="welcome-chart-labels" fontSize="11" fontWeight="700">
+            <text x="18" y="158" className="label-liquidity">LIQUIDITY SWEEP</text>
+            <text x="286" y="83" className="label-bos">BOS ↑</text>
+            <text x="446" y="82" className="label-ob">OB</text>
+            <text x="420" y="137" className="label-pullback">PULLBACK</text>
+            <text x="575" y="17" className="label-continuation">CONTINUATION ↑</text>
+          </g>
         </svg>
         <div className="welcome-copy relative z-10 mx-auto max-w-5xl">
           <h1 id="welcome-title" className="welcome-line welcome-line-1 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">WELCOME TO 𝐅❼ℜᴏᴇˣ ᵂᴇᴬｖᴱʀ 📊</h1>
