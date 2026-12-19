@@ -29,20 +29,20 @@ export default async function Dashboard() {
   return (
     <Shell user={user}>
       <section className="relative mb-5 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 px-5 py-8 text-center text-white shadow-lg sm:px-8 sm:py-10" aria-labelledby="welcome-title">
-        <svg aria-hidden="true" viewBox="0 0 720 190" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.16]">
+        <svg aria-hidden="true" viewBox="0 0 720 190" preserveAspectRatio="none" className="welcome-chart pointer-events-none absolute inset-0 h-full w-full opacity-[0.22]">
           <path d="M0 150 L55 132 L95 143 L145 88 L190 106 L235 68 L280 91 L325 52 L370 75 L420 35 L465 58 L510 24 L555 47 L605 15 L650 36 L720 8" fill="none" stroke="#34d399" strokeWidth="2" />
           {Array.from({ length: 16 }, (_, i) => <g key={i} stroke="#94a3b8" strokeWidth="2"><path d={"M" + (35 + i * 44) + " " + (45 + (i % 4) * 17) + " v" + (55 + (i % 3) * 13)} /><rect x={29 + i * 44} y={66 + (i % 4) * 17} width="12" height={24 + (i % 3) * 8} fill="#34d399" fillOpacity=".65" /></g>)}
         </svg>
-        <div className="relative z-10 mx-auto max-w-5xl">
-          <h1 id="welcome-title" className="text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">WELCOME TO 𝐅❼ℜᴏᴇˣ ᵂᴇᴬｖᴱʀ 📊</h1>
-          <p className="mt-4 text-base font-bold tracking-wide text-sky-200 sm:text-2xl">WHERE STRATEGY MEETS MARKET IMPACTS 📉📊📈</p>
-          <p className="mt-8 text-lg font-extrabold tracking-wide sm:text-2xl">MASTER YOUR MIND. MASTER YOUR TRADING.</p>
-          <p className="mt-5 text-base leading-relaxed text-slate-200 sm:text-xl">The market rewards discipline, not desperation.</p>
-          <p className="mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Control your emotions. Respect your strategy. Protect your capital.</p>
-          <p className="mt-2 text-base leading-relaxed text-slate-100 sm:text-xl">Never let fear, greed or impatience make your decisions.</p>
-          <p className="mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Every trade does not need to be a winner. Every decision must follow a plan.</p>
-          <p className="mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Stay patient. Stay disciplined. Trade with purpose. Your greatest trading advantage is self-control.</p>
-          <p className="mt-8 text-lg font-extrabold tracking-wide text-sky-300 sm:text-2xl">DISCIPLINE BUILDS CONSISTENCY. 💎</p>
+        <div className="welcome-copy relative z-10 mx-auto max-w-5xl">
+          <h1 id="welcome-title" className="welcome-line welcome-line-1 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">WELCOME TO 𝐅❼ℜᴏᴇˣ ᵂᴇᴬｖᴱʀ 📊</h1>
+          <p className="welcome-line welcome-line-2 mt-4 text-base font-bold tracking-wide text-sky-200 sm:text-2xl">WHERE STRATEGY MEETS MARKET IMPACTS 📉📊📈</p>
+          <p className="welcome-line welcome-line-3 mt-8 text-lg font-extrabold tracking-wide sm:text-2xl">MASTER YOUR MIND. MASTER YOUR TRADING.</p>
+          <p className="welcome-line welcome-line-4 mt-5 text-base leading-relaxed text-slate-200 sm:text-xl">The market rewards discipline, not desperation.</p>
+          <p className="welcome-line welcome-line-5 mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Control your emotions. Respect your strategy. Protect your capital.</p>
+          <p className="welcome-line welcome-line-6 mt-2 text-base leading-relaxed text-slate-100 sm:text-xl">Never let fear, greed or impatience make your decisions.</p>
+          <p className="welcome-line welcome-line-7 mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Every trade does not need to be a winner. Every decision must follow a plan.</p>
+          <p className="welcome-line welcome-line-8 mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Stay patient. Stay disciplined. Trade with purpose. Your greatest trading advantage is self-control.</p>
+          <p className="welcome-line welcome-line-9 mt-8 text-lg font-extrabold tracking-wide text-sky-300 sm:text-2xl">DISCIPLINE BUILDS CONSISTENCY. 💎</p>
         </div>
       </section>
 
