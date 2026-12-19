@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
 import { getCurrentUser } from "@/lib/session";
@@ -14,14 +14,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   const [row] = await getDb().select({ filePath: schema.profitUploads.filePath })
     .from(schema.profitUploads)
-    .where(eq(schema.profitUploads.id, id))
+    .where(and(eq(schema.profitUploads.id, id), eq(schema.profitUploads.userId, user.id)))
     .limit(1);
   if (!row) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
-  const owned = await getDb().select({ id: schema.profitUploads.id })
-    .from(schema.profitUploads)
-    .where(eq(schema.profitUploads.userId, user.id))
-    .limit(50);
-  if (!owned.some((item) => item.id === id)) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   const img = await readImage(row.filePath);
   if (!img) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   return new NextResponse(new Uint8Array(img.data), {
