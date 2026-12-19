@@ -6,5 +6,3 @@ SET "status" = 'permanent',
     "trial_ends_at" = NULL,
     "updated_at" = now()
 WHERE "status" IN ('trial', 'active', 'expired', 'cancelled');
-
-ALTER TABLE "subscriptions" ALTER COLUMN "status" SET DEFAULT 'permanent';
