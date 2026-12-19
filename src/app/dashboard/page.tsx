@@ -24,22 +24,25 @@ export default async function Dashboard() {
   const support = Object.fromEntries(supportSettings.map((item) => [item.key, item.value]));
   const e = Object.fromEntries(engines.map((x) => [x.engine, x]));
 
-
   const subText = "Free DEMO access — no subscription required";
 
   return (
     <Shell user={user}>
-      <section className="relative mb-5 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 px-5 py-7 text-white shadow-lg sm:px-8 sm:py-9" aria-labelledby="welcome-title">
+      <section className="relative mb-5 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 px-5 py-8 text-center text-white shadow-lg sm:px-8 sm:py-10" aria-labelledby="welcome-title">
         <svg aria-hidden="true" viewBox="0 0 720 190" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.16]">
           <path d="M0 150 L55 132 L95 143 L145 88 L190 106 L235 68 L280 91 L325 52 L370 75 L420 35 L465 58 L510 24 L555 47 L605 15 L650 36 L720 8" fill="none" stroke="#34d399" strokeWidth="2" />
           {Array.from({ length: 16 }, (_, i) => <g key={i} stroke="#94a3b8" strokeWidth="2"><path d={"M" + (35 + i * 44) + " " + (45 + (i % 4) * 17) + " v" + (55 + (i % 3) * 13)} /><rect x={29 + i * 44} y={66 + (i % 4) * 17} width="12" height={24 + (i % 3) * 8} fill="#34d399" fillOpacity=".65" /></g>)}
         </svg>
-        <div className="relative z-10 max-w-2xl">
-          <p className="mb-2 text-xs font-semibold tracking-[0.22em] text-emerald-300">WELCOME TO</p>
-          <h1 id="welcome-title" className="text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">𝐅❼ℜᴏᴇˣ ᵂᴇᴬｖᴱʀ 📊</h1>
-          <p className="mt-2 text-sm font-semibold tracking-wide text-emerald-200 sm:text-base">WHERE STRATEGY MEETS MARKET IMPACTS 📉📊📈</p>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-200">Trade with discipline. Protect your capital, control your emotions, and let your strategy—not fear or greed—guide every decision.</p>
-          <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-emerald-300">Welcome back, {acct?.profile?.displayName ?? user.username}</p>
+        <div className="relative z-10 mx-auto max-w-5xl">
+          <h1 id="welcome-title" className="text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">WELCOME TO 𝐅❼ℜᴏᴇˣ ᵂᴇᴬｖᴱʀ 📊</h1>
+          <p className="mt-4 text-base font-bold tracking-wide text-sky-200 sm:text-2xl">WHERE STRATEGY MEETS MARKET IMPACTS 📉📊📈</p>
+          <p className="mt-8 text-lg font-extrabold tracking-wide sm:text-2xl">MASTER YOUR MIND. MASTER YOUR TRADING.</p>
+          <p className="mt-5 text-base leading-relaxed text-slate-200 sm:text-xl">The market rewards discipline, not desperation.</p>
+          <p className="mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Control your emotions. Respect your strategy. Protect your capital.</p>
+          <p className="mt-2 text-base leading-relaxed text-slate-100 sm:text-xl">Never let fear, greed or impatience make your decisions.</p>
+          <p className="mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Every trade does not need to be a winner. Every decision must follow a plan.</p>
+          <p className="mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Stay patient. Stay disciplined. Trade with purpose. Your greatest trading advantage is self-control.</p>
+          <p className="mt-8 text-lg font-extrabold tracking-wide text-sky-300 sm:text-2xl">DISCIPLINE BUILDS CONSISTENCY. 💎</p>
         </div>
       </section>
 
