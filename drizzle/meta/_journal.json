@@ -43,6 +43,13 @@
       "when": 1797138262341,
       "tag": "0005_permanent_free_demo_default",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797689349464,
+      "tag": "0006_one_time_developer_invites",
+      "breakpoints": true
     }
   ]
 }
