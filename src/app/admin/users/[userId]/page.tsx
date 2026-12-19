@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { Shell } from "@/components/Shell";
 import { ActionForm } from "@/components/ActionForm";
@@ -29,6 +29,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
   }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
   if (!user) notFound();
   const [profile] = await db.select({ displayName: schema.profiles.displayName, country: schema.profiles.country, bio: schema.profiles.bio }).from(schema.profiles).where(eq(schema.profiles.userId, userId)).limit(1);
+  const activity = await db.select({ action: schema.auditLogs.action, targetType: schema.auditLogs.targetType, createdAt: schema.auditLogs.createdAt }).from(schema.auditLogs).where(eq(schema.auditLogs.targetId, userId)).orderBy(desc(schema.auditLogs.createdAt)).limit(15);
   const isOwnerAccount = user.role === "owner";
   return <Shell user={owner}>
     <div className="mb-5"><Link href="/admin/users" className="text-sm underline">← All users</Link><p className="mt-2 text-xs font-semibold uppercase tracking-widest text-slate-500">Account details</p><h1 className="mt-1 text-2xl font-bold">{user.username}</h1><p className="font-mono text-sm text-slate-500">{user.accountId}</p></div>
@@ -46,6 +47,11 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
         <div><dt className="text-slate-500">Country</dt><dd className="font-medium">{profile?.country || "—"}</dd></div>
       </dl>
       {profile?.bio && <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800"><p className="text-xs text-slate-500">Bio</p><p className="mt-1 whitespace-pre-wrap text-sm">{profile.bio}</p></div>}
+    </section>
+
+    <section className="card mt-4">
+      <h2 className="mb-3 text-lg font-semibold">Recent account activity</h2>
+      {activity.length ? <ul className="space-y-3">{activity.map((item, index) => <li key={index} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2 text-sm last:border-0 dark:border-slate-800"><span><span className="font-medium">{item.action}</span>{item.targetType && <span className="text-slate-500"> · {item.targetType}</span>}</span><time className="text-xs text-slate-500">{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(item.createdAt)}</time></li>)}</ul> : <p className="text-sm text-slate-500">No account activity has been recorded.</p>}
     </section>
 
     {!isOwnerAccount && user.status !== "pending_deletion" && <section className="card mt-4">
