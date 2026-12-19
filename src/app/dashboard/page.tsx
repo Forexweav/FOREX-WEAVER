@@ -28,39 +28,49 @@ export default async function Dashboard() {
 
   return (
     <Shell user={user}>
-      <section className="relative mb-5 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 px-5 py-8 text-center text-white shadow-lg sm:px-8 sm:py-10" aria-labelledby="welcome-title">
-        <svg aria-hidden="true" viewBox="0 0 720 190" preserveAspectRatio="none" className="welcome-chart pointer-events-none absolute inset-0 h-full w-full opacity-[0.38]">
+      <section className="relative mb-5 overflow-hidden min-h-[430px] rounded-2xl border border-slate-700 bg-black px-4 py-10 text-center text-white shadow-lg sm:px-8 sm:py-12" aria-labelledby="welcome-title">
+        <svg aria-hidden="true" viewBox="0 0 900 340" preserveAspectRatio="none" className="welcome-chart pointer-events-none absolute inset-0 h-full w-full">
           <defs>
-            <linearGradient id="welcome-ob-fill" x1="0" x2="1"><stop offset="0" stopColor="#38bdf8" stopOpacity=".04" /><stop offset="1" stopColor="#38bdf8" stopOpacity=".24" /></linearGradient>
+            <linearGradient id="welcome-poi-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#64748b" stopOpacity=".12" /><stop offset="1" stopColor="#94a3b8" stopOpacity=".28" /></linearGradient>
+            <linearGradient id="welcome-target-fill" x1="0" x2="1"><stop offset="0" stopColor="#22c55e" stopOpacity=".10" /><stop offset="1" stopColor="#22c55e" stopOpacity=".28" /></linearGradient>
           </defs>
-          <g className="welcome-grid" stroke="#64748b" strokeOpacity=".2" strokeWidth="1">
-            <path d="M0 45H720 M0 90H720 M0 135H720 M120 0V190 M240 0V190 M360 0V190 M480 0V190 M600 0V190" />
+          <g className="welcome-grid" stroke="#64748b" strokeOpacity=".25" strokeWidth="1">
+            <path d="M0 68H900 M0 136H900 M0 204H900 M0 272H900 M150 0V340 M300 0V340 M450 0V340 M600 0V340 M750 0V340" />
           </g>
-          <rect x="438" y="87" width="82" height="31" rx="3" fill="url(#welcome-ob-fill)" stroke="#38bdf8" strokeDasharray="5 4" />
-          <path className="welcome-level welcome-liquidity" d="M12 166H210" />
-          <path className="welcome-level welcome-bos" d="M280 91H410" />
-          <path className="welcome-price-path" d="M20 145 L56 137 L92 147 L128 151 L164 174 L200 145 L236 128 L272 113 L308 91 L344 74 L380 80 L416 96 L452 110 L488 101 L524 88 L560 73 L596 57 L632 39 L668 24" />
+          <rect className="welcome-target-zone" x="650" y="28" width="170" height="250" rx="2" fill="url(#welcome-target-fill)" stroke="#22c55e" strokeOpacity=".65" />
+          <rect className="welcome-poi-zone" x="130" y="276" width="520" height="48" rx="2" fill="url(#welcome-poi-fill)" stroke="#94a3b8" strokeOpacity=".8" />
+          <rect className="welcome-risk-zone" x="650" y="278" width="170" height="46" fill="#64748b" fillOpacity=".25" stroke="#94a3b8" strokeOpacity=".55" />
+          <path className="welcome-level welcome-bos" d="M25 112H218 M250 32H795" />
+          <path className="welcome-level welcome-liquidity" d="M455 244H610" />
+          <path className="welcome-price-path" d="M20 278 L48 112 L145 309 L250 32 L285 142 L330 82 L375 190 L420 125 L465 244 L510 170 L550 246 L580 195 L620 248 L650 286 L815 12" />
+          <path className="welcome-sweep-path" d="M650 286 L815 12" />
           {[
-            [30,130,158,140,148],[66,126,150,148,132],[102,128,156,132,145],[138,136,166,145,153],
-            [174,145,178,153,160],[210,138,166,160,143],[246,120,150,143,126],[282,105,134,126,111],
-            [318,80,120,111,88],[354,68,100,88,74],[390,62,90,74,80],[426,72,105,80,96],
-            [462,85,120,96,110],[498,88,116,110,98],[534,75,105,98,82],[570,60,90,82,66],
-            [606,42,75,66,49],[642,25,58,49,32]
+            [30,112,278,278,112],[72,112,210,145,205],[145,160,309,180,290],
+            [190,230,290,290,230],[250,32,142,142,32],[285,82,150,95,140],
+            [330,82,190,190,82],[375,125,220,140,205],[420,125,244,244,125],
+            [465,170,260,180,250],[510,170,246,246,175],[550,195,270,205,255],
+            [580,195,248,248,202],[620,230,286,250,278],[660,245,286,278,250],
+            [700,170,270,260,185],[740,100,230,220,112],[780,12,145,135,22]
           ].map(([x, high, low, open, close], i) => {
             const bullish = close < open;
             const bodyY = Math.min(open, close);
-            const bodyHeight = Math.max(5, Math.abs(close - open));
-            return <g key={x} className={`welcome-candle ${bullish ? "is-bullish" : "is-bearish"}`} style={{ animationDelay: `${i * 0.22}s` }}>
+            const bodyHeight = Math.max(5, Math.abs(open - close));
+            return <g key={x} className={`welcome-candle ${bullish ? "is-bullish" : "is-bearish"}`} style={{ animationDelay: `${i * 0.32}s` }}>
               <path d={`M${x} ${high}V${low}`} />
-              <rect x={x - 6} y={bodyY} width="12" height={bodyHeight} rx="1" />
+              <rect x={x - 5} y={bodyY} width="10" height={bodyHeight} rx="1" />
             </g>;
           })}
-          <g className="welcome-chart-labels" fontSize="11" fontWeight="700">
-            <text x="18" y="158" className="label-liquidity">LIQUIDITY SWEEP</text>
-            <text x="286" y="83" className="label-bos">BOS ↑</text>
-            <text x="446" y="82" className="label-ob">OB</text>
-            <text x="420" y="137" className="label-pullback">PULLBACK</text>
-            <text x="575" y="17" className="label-continuation">CONTINUATION ↑</text>
+          <g className="welcome-liquidity-marks" fill="#fbbf24" fontSize="13" fontWeight="700">
+            <text x="475" y="263">＄　💰　💰　＄</text>
+          </g>
+          <g className="welcome-chart-labels" fontSize="12" fontWeight="800">
+            <text x="28" y="101" className="label-bos-one">BOS</text>
+            <text x="540" y="22" className="label-bos-two">BOS ↑</text>
+            <text x="350" y="316" className="label-poi">POI</text>
+            <text x="460" y="235" className="label-liquidity">LIQUIDITY / EQUAL LOWS</text>
+            <text x="653" y="300" className="label-sweep">LIQUIDITY SWEEP</text>
+            <text x="555" y="185" className="label-pullback">PULLBACK</text>
+            <text x="748" y="16" className="label-continuation">CONTINUATION ↑</text>
           </g>
         </svg>
         <div className="welcome-copy relative z-10 mx-auto max-w-5xl">
