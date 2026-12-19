@@ -1,4 +1,5 @@
 import { desc, eq, inArray } from "drizzle-orm";
+import Link from "next/link";
 import { getDb, schema } from "@/db";
 import { Shell } from "@/components/Shell";
 import { ActionForm } from "@/components/ActionForm";
@@ -61,10 +62,13 @@ export default async function Dashboard() {
         <div className="mt-3 flex flex-wrap gap-3 text-sm">{support.support_email && <a className="underline" href={`mailto:${support.support_email}`}>Email support</a>}{support.whatsapp_group_url && <a className="underline" href={support.whatsapp_group_url} target="_blank" rel="noreferrer">WhatsApp help group</a>}{support.telegram_group_url && <a className="underline" href={support.telegram_group_url} target="_blank" rel="noreferrer">Telegram help group</a>}</div>
       </section>}
 
-      {latestNotifications.length > 0 && <section className="card mt-4" aria-labelledby="notifications">
-        <h2 id="notifications" className="text-lg font-semibold">Account updates</h2>
-        <ul className="mt-3 space-y-3">{latestNotifications.map((item) => <li key={item.id} className="border-b border-slate-100 pb-3 text-sm last:border-0 dark:border-slate-800"><p>{item.body}</p><time className="mt-1 block text-xs text-slate-500">{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(item.createdAt)}</time></li>)}</ul>
-      </section>}
+      <section className="card mt-4" aria-labelledby="notifications">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="notifications" className="text-lg font-semibold">Account updates</h2>
+          <Link href="/notifications" className="text-sm font-semibold text-blue-700 underline dark:text-blue-300">Open notification centre</Link>
+        </div>
+        {latestNotifications.length > 0 ? <ul className="mt-3 space-y-3">{latestNotifications.map((item) => <li key={item.id} className="border-b border-slate-100 pb-3 text-sm last:border-0 dark:border-slate-800"><p>{item.body}</p><time className="mt-1 block text-xs text-slate-500">{new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(item.createdAt)}</time></li>)}</ul> : <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">No account updates yet.</p>}
+      </section>
 
       {latestAnnouncements.length > 0 && <section className="card mt-4" aria-labelledby="announcements">
         <h2 id="announcements" className="text-lg font-semibold">Platform announcements</h2>
