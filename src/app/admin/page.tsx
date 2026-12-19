@@ -60,6 +60,8 @@ export default async function AdminDashboard() {
 
       <section className="card mt-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Platform operations</h2><p className="text-sm text-slate-600 dark:text-slate-400">Read-only monitoring for trading infrastructure, payments, withdrawals, referrals and community.</p></div><Link className="btn" href="/admin/operations">Open operations centre</Link></section>
 
+      <section className="card mt-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Risk &amp; safety</h2><p className="text-sm text-slate-600 dark:text-slate-400">Review loss limits, engine locks, worker telemetry and kill-switch scopes without changing controls.</p></div><Link className="btn" href="/admin/risk-safety">Open risk &amp; safety centre</Link></section>
+
       <section aria-label="Platform overview" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {metrics.map(([label, value]) => (
           <article className="card" key={label}>
