@@ -1,7 +1,7 @@
 import { count, desc, eq, isNotNull } from "drizzle-orm";
 import Link from "next/link";
 import { ActionForm, Field, TextArea } from "@/components/ActionForm";
-import { publishAnnouncementAdminAction, updateFeedbackAdminAction, updatePlatformSettingAdminAction } from "@/app/admin/actions";
+import { createDeveloperInviteAdminAction, publishAnnouncementAdminAction, updateFeedbackAdminAction, updatePlatformSettingAdminAction } from "@/app/admin/actions";
 import { getDb, schema } from "@/db";
 import { Shell } from "@/components/Shell";
 import { requireOwner } from "@/lib/guard";
@@ -37,6 +37,17 @@ export default async function AdminDashboard() {
     db.select({ key: schema.platformSettings.key, value: schema.platformSettings.value }).from(schema.platformSettings),
   ]);
 
+  const developerSlotRows = await db.select({
+    slot: schema.developerSlots.slot,
+    invitedEmail: schema.developerSlots.invitedEmail,
+    inviteExpiresAt: schema.developerSlots.inviteExpiresAt,
+    claimedByUserId: schema.developerSlots.claimedByUserId,
+    claimedUsername: schema.users.username,
+    claimedEmail: schema.users.email,
+  }).from(schema.developerSlots)
+    .leftJoin(schema.users, eq(schema.developerSlots.claimedByUserId, schema.users.id))
+    .orderBy(schema.developerSlots.slot);
+
   const heartbeatByHost = new Map(heartbeats.map((h) => [h.hostId, h.receivedAt]));
   const fmt = (n: number) => n.toLocaleString("en");
   const metrics = [
@@ -61,6 +72,37 @@ export default async function AdminDashboard() {
       <section className="card mt-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Platform operations</h2><p className="text-sm text-slate-600 dark:text-slate-400">Read-only monitoring for trading infrastructure, payments, withdrawals, referrals and community.</p></div><Link className="btn" href="/admin/operations">Open operations centre</Link></section>
 
       <section className="card mt-3 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Risk &amp; safety</h2><p className="text-sm text-slate-600 dark:text-slate-400">Review loss limits, engine locks, worker telemetry and kill-switch scopes without changing controls.</p></div><Link className="btn" href="/admin/risk-safety">Open risk &amp; safety centre</Link></section>
+
+
+      <section className="card mt-4 border-emerald-500/40 bg-gradient-to-br from-slate-950 to-slate-900 text-white shadow-xl">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">Forex Weaver · Command Centre</p><h2 className="mt-1 text-xl font-bold">Owner control room</h2><p className="mt-1 max-w-2xl text-sm text-slate-300">A restricted workspace for platform oversight, developer access and operational safety.</p></div>
+          <span className="rounded-full border border-emerald-400/40 px-3 py-1 text-xs font-semibold text-emerald-200">OWNER ACCESS</span>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Link href="/admin/users" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">User directory <span className="block text-xs text-slate-400">Accounts &amp; access →</span></Link>
+          <Link href="/admin/operations" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Operations <span className="block text-xs text-slate-400">Platform status →</span></Link>
+          <Link href="/admin/risk-safety" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Risk &amp; safety <span className="block text-xs text-slate-400">Safety overview →</span></Link>
+          <Link href="/admin/users" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Developer access <span className="block text-xs text-slate-400">Manage team →</span></Link>
+        </div>
+      </section>
+
+      <section className="card mt-4">
+        <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Restricted team access</p><h2 className="text-lg font-bold">Developer slots 1–5</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Five permanent developer places in total, including the owner. Each invitation is unique, slot-bound, expires after 7 days and can be used once.</p></div><span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold dark:bg-slate-800">{developerSlotRows.filter((x) => x.claimedByUserId).length}/5 claimed</span></div>
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+          {developerSlotRows.map((slot) => <article key={slot.slot} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Developer {slot.slot}</h3><span className={slot.claimedByUserId ? "rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"}>{slot.claimedByUserId ? "Claimed" : slot.inviteExpiresAt && slot.inviteExpiresAt > new Date() ? "Invite active" : "Available"}</span></div>
+            {slot.claimedByUserId ? <p className="mt-2 text-sm">{slot.claimedUsername} <span className="text-slate-500">· {slot.claimedEmail}</span></p> : <div className="mt-3">
+              <ActionForm action={createDeveloperInviteAdminAction} submit={slot.inviteExpiresAt && slot.inviteExpiresAt > new Date() ? "Replace invitation link" : "Generate invitation link"}>
+                <input type="hidden" name="slot" value={slot.slot} />
+                <Field label="Invite email (optional)" name="invitedEmail" type="email" required={false} defaultValue={slot.invitedEmail ?? ""} hint="If entered, only this email can claim the slot." />
+              </ActionForm>
+            </div>}
+            {slot.claimedByUserId ? <p className="mt-2 text-xs text-slate-500">Use user management to review this developer's permissions.</p> : slot.inviteExpiresAt ? <p className="mt-2 text-xs text-slate-500">Previous link expires: {dateLabel(slot.inviteExpiresAt)}. Generating a new link invalidates the old one.</p> : <p className="mt-2 text-xs text-slate-500">No active invitation.</p>}
+          </article>)}
+        </div>
+        <p className="mt-3 text-xs text-slate-500">Invitation tokens are stored as hashes and shown only when generated. Developer permissions never grant owner-admin access. Public DEMO access remains free.</p>
+      </section>
 
       <section aria-label="Platform overview" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {metrics.map(([label, value]) => (
