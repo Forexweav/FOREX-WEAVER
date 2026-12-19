@@ -1,6 +1,5 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireOwner } from "@/lib/guard";
@@ -26,13 +25,16 @@ export async function updateFeedbackAdminAction(_: FormState, f: FormData): Prom
   if (response.length > 5000) return { error: "Response must be 5,000 characters or fewer." };
 
   const db = getDb();
-  const [existing] = await db.select({ id: schema.feedback.id }).from(schema.feedback).where(eq(schema.feedback.id, id)).limit(1);
+  const [existing] = await db.select({ id: schema.feedback.id, userId: schema.feedback.userId }).from(schema.feedback).where(eq(schema.feedback.id, id)).limit(1);
   if (!existing) return { error: "Feedback item was not found." };
   await db.update(schema.feedback).set({
     status: status as "pending" | "in_progress" | "resolved",
     adminResponse: response || null,
     respondedAt: response ? new Date() : null,
   }).where(eq(schema.feedback.id, id));
+  if (response) {
+    await db.insert(schema.notifications).values({ userId: existing.userId, type: "feedback_response", body: `An administrator responded to your feedback: ${response}` });
+  }
   await audit(owner.id, "admin.feedback.updated", "feedback", id, { status, responseAdded: Boolean(response) });
   revalidatePath("/admin");
   return { ok: "Feedback record updated." };

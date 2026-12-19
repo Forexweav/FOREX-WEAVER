@@ -18,7 +18,9 @@ export default async function Dashboard() {
   const sub = acct?.subscription;
   const [risk] = await db.select().from(schema.accountRiskSettings).where(eq(schema.accountRiskSettings.userId, user.id));
   const engines = await db.select().from(schema.engineSettings).where(eq(schema.engineSettings.userId, user.id));
+  const latestAnnouncements = await db.select({ id: schema.announcements.id, title: schema.announcements.title, body: schema.announcements.body, createdAt: schema.announcements.createdAt }).from(schema.announcements).orderBy(schema.announcements.createdAt).limit(5);
   const e = Object.fromEntries(engines.map((x) => [x.engine, x]));
+  latestAnnouncements.reverse();
 
   const subText = sub?.status === "permanent" ? "Free DEMO access" : "Access status unavailable";
 
@@ -50,6 +52,11 @@ export default async function Dashboard() {
         <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Access</h2><p className="mt-1 text-lg">{subText}</p></section>
         <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Trading environment</h2><p className="mt-1 text-lg font-semibold uppercase">DEMO ONLY</p></section>
       </div>
+
+      {latestAnnouncements.length > 0 && <section className="card mt-4" aria-labelledby="announcements">
+        <h2 id="announcements" className="text-lg font-semibold">Platform announcements</h2>
+        <div className="mt-3 space-y-3">{latestAnnouncements.map((item) => <article key={item.id} className="border-b border-slate-100 pb-3 last:border-0 dark:border-slate-800"><h3 className="font-semibold">{item.title}</h3><p className="mt-1 whitespace-pre-wrap text-sm text-slate-600 dark:text-slate-400">{item.body}</p><time className="mt-2 block text-xs text-slate-500">{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(item.createdAt)}</time></article>)}</div>
+      </section>}
 
       <section className="card mt-4" aria-labelledby="trading">
         <h2 id="trading" className="text-lg font-semibold">Trading</h2>
