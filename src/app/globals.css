@@ -18,81 +18,59 @@ body { @apply bg-slate-50 text-slate-900 antialiased; overflow-x: hidden; }
 
 
 
-/* Reference-based SMC chart: all annotations reveal in the order they form. */
-.smc-structure-chart { max-height: 390px; overflow: visible; }
+/* XAUUSD SMC banner follows the supplied chart reference. */
+.smc-structure-chart { max-height: 420px; overflow: visible; }
 .smc-grid { opacity: .85; }
-.smc-candle { opacity: 0; transform-box: fill-box; transform-origin: center bottom; animation: smc-candle-form .42s ease-out both; }
-.smc-wick { stroke-width: 2; stroke-linecap: round; }
-.smc-body { stroke-width: 1.2; }
-.smc-candle.is-bullish .smc-wick, .smc-candle.is-bullish .smc-body { stroke: #22c55e; fill: #16a34a; }
-.smc-candle.is-bearish .smc-wick, .smc-candle.is-bearish .smc-body { stroke: #ef4444; fill: #dc2626; }
+.smc-price-guide { fill: none; stroke: #2563eb; stroke-width: 1.3; stroke-dasharray: 3 5; opacity: 0; animation: smc-annotation-appear .5s ease-out 6.8s forwards; }
+.smc-candle { opacity: 0; transform-box: fill-box; transform-origin: center bottom; animation: smc-candle-form .34s ease-out both; }
+.smc-wick { stroke-width: 1.8; stroke-linecap: round; }
+.smc-body { stroke-width: 1.15; }
+.smc-candle.is-bullish .smc-wick, .smc-candle.is-bullish .smc-body { stroke: #38bdf8; fill: #0284c7; }
+.smc-candle.is-bearish .smc-wick, .smc-candle.is-bearish .smc-body { stroke: #7dd3fc; fill: #0c4a6e; }
+.smc-mss, .smc-equal-lows, .smc-sweep, .smc-poi, .smc-dollar-level, .smc-long-tool, .smc-symbol, .smc-brand { opacity: 0; }
+.smc-mss { animation: smc-annotation-appear .6s ease-out 3.7s forwards; }
+.smc-mss path { fill: none; stroke: #38bdf8; stroke-width: 1.8; }
+.smc-mss text { fill: #7dd3fc; font-size: 13px; font-weight: 800; }
+.smc-equal-lows { animation: smc-annotation-appear .6s ease-out 4.4s forwards; }
+.smc-equal-lows path { fill: none; stroke: #38bdf8; stroke-width: 1.5; stroke-dasharray: 3 4; }
+.smc-equal-lows circle { fill: #7dd3fc; }
+.smc-equal-lows text { fill: #7dd3fc; font-size: 12px; font-weight: 700; }
+.smc-sweep { animation: smc-annotation-appear .6s ease-out 6.8s forwards; }
+.smc-sweep-stem { fill: none; stroke: #38bdf8; stroke-width: 2; stroke-dasharray: 4 4; }
+.smc-sweep circle { fill: #7dd3fc; }
+.smc-sweep-ring { fill: none !important; stroke: #38bdf8; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: smc-sweep-pulse 1.6s ease-out 7.3s infinite; }
+.smc-sweep text { fill: #7dd3fc; font-size: 11px; font-weight: 800; }
+.smc-poi { animation: smc-annotation-appear .75s ease-out 7.7s forwards; }
+.smc-poi text { fill: #a5f3fc; font-size: 19px; font-weight: 800; letter-spacing: 2px; filter: drop-shadow(0 0 6px #38bdf8); }
+.smc-dollar-level { animation: smc-annotation-appear .6s ease-out 8.7s forwards; }
+.smc-dollar-level path { fill: none; stroke: #38bdf8; stroke-width: 1.5; stroke-dasharray: 3 5; }
+.smc-dollar-level text { fill: #facc15; font-size: 17px; font-weight: 800; letter-spacing: 2px; }
+.smc-long-tool { animation: smc-annotation-appear .85s ease-out 9.6s forwards; }
+.smc-long-tool path { fill: none; stroke: #7dd3fc; stroke-width: 1.2; stroke-dasharray: 4 4; }
+.smc-long-tool text { fill: #e0f2fe; font-size: 10px; font-weight: 800; letter-spacing: .6px; }
+.smc-long-tool text:nth-of-type(2) { fill: #38bdf8; font-size: 13px; }
+.smc-entry-line { stroke: #f8fafc !important; stroke-dasharray: 2 3 !important; }
+.smc-symbol { animation: smc-annotation-appear .5s ease-out 6.9s forwards; }
+.smc-symbol text { fill: #e0f2fe; font-size: 12px; font-weight: 800; letter-spacing: .4px; }
+.smc-brand { animation: smc-annotation-appear .7s ease-out 10.2s forwards; }
+.smc-brand text { fill: #bae6fd; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; filter: drop-shadow(0 0 5px #0ea5e9); }
 
-.smc-equal-lows, .smc-sweep, .smc-bos, .smc-poi, .smc-dollar-level, .smc-long-tool {
-  opacity: 0;
-}
-.smc-equal-lows { animation: smc-annotation-appear .65s ease-out 6.5s forwards; }
-.smc-equal-lows path { fill: none; stroke: #fbbf24; stroke-width: 1.8; stroke-dasharray: 3 5; }
-.smc-equal-lows circle { fill: #fbbf24; }
-.smc-equal-lows text { fill: #fcd34d; font-size: 12px; font-weight: 700; letter-spacing: .7px; }
+.welcome-type-line { margin-left: auto; margin-right: auto; min-height: 1.5em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.welcome-type-title { margin-top: .35rem; font-size: clamp(1.25rem, 4vw, 2.25rem); font-weight: 900; line-height: 1.2; letter-spacing: -.025em; color: #f8fafc; }
+.welcome-type-subtitle { margin-top: .75rem; font-size: clamp(1rem, 3vw, 1.5rem); font-weight: 800; letter-spacing: .025em; color: #bae6fd; }
+.welcome-type-heading { margin-top: 1.5rem; font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 900; letter-spacing: .04em; color: #f8fafc; }
+.welcome-type-body { margin-top: .8rem; font-size: clamp(.95rem, 2.5vw, 1.2rem); line-height: 1.65; color: #e2e8f0; }
+.welcome-type-footer { margin-top: 1.3rem; font-size: clamp(1.05rem, 3vw, 1.5rem); font-weight: 900; letter-spacing: .035em; color: #7dd3fc; text-shadow: 0 0 18px rgb(56 189 248 / 35%); }
+.welcome-type-cursor { display: inline-block; margin-left: 2px; color: #38bdf8; animation: welcome-cursor-blink .8s steps(2, start) infinite; }
 
-.smc-sweep { animation: smc-annotation-appear .6s ease-out 7.25s forwards; }
-.smc-sweep-stem { fill: none; stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 4 4; }
-.smc-sweep circle { fill: #fbbf24; }
-.smc-sweep-ring { fill: none !important; stroke: #fbbf24; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: smc-sweep-pulse 1.7s ease-out 7.8s infinite; }
-.smc-sweep text { fill: #fcd34d; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+@keyframes smc-candle-form { from { opacity: 0; transform: translateY(7px) scaleY(.72); } to { opacity: .98; transform: translateY(0) scaleY(1); } }
+@keyframes smc-annotation-appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes smc-sweep-pulse { 0% { opacity: .95; transform: scale(.72); } 75%, 100% { opacity: 0; transform: scale(1.65); } }
+@keyframes welcome-cursor-blink { to { opacity: 0; } }
 
-.smc-bos { animation: smc-annotation-appear .55s ease-out 8.45s forwards; }
-.smc-bos path { fill: none; stroke: #38bdf8; stroke-width: 2.2; stroke-dasharray: 100; stroke-dashoffset: 100; animation: smc-line-draw .7s ease-out 8.45s forwards; }
-.smc-bos .smc-bos-tick { stroke-dasharray: 12; stroke-dashoffset: 12; animation: smc-line-draw .35s ease-out 8.9s forwards; }
-.smc-bos text { fill: #7dd3fc; font-size: 15px; font-weight: 900; letter-spacing: 1px; }
-
-.smc-poi { animation: smc-annotation-appear .7s ease-out 9.45s forwards; }
-.smc-poi text { fill: #f1f5f9; font-size: 18px; font-weight: 800; letter-spacing: 2px; }
-
-.smc-dollar-level { animation: smc-annotation-appear .6s ease-out 10.45s forwards; }
-.smc-dollar-level path { fill: none; stroke: #fbbf24; stroke-width: 1.8; stroke-dasharray: 3 4; }
-.smc-dollar-level text { fill: #fbbf24; font-size: 18px; font-weight: 800; letter-spacing: 1px; }
-
-.smc-long-tool { animation: smc-annotation-appear .85s ease-out 11.45s forwards; }
-.smc-long-tool path { fill: none; stroke: #e2e8f0; stroke-width: 1.2; stroke-dasharray: 5 4; }
-.smc-long-tool text { fill: #f8fafc; font-size: 10px; font-weight: 800; letter-spacing: .7px; }
-.smc-long-tool text:nth-of-type(2) { fill: #4ade80; font-size: 14px; }
-
-.welcome-line { opacity: 0; animation: welcome-rise-in .85s ease-out forwards; }
-.welcome-line-1 { animation-delay: 1s; }
-.welcome-line-2 { animation-delay: 1.5s; }
-.welcome-line-3 { animation-delay: 2s; }
-.welcome-line-4 { animation-delay: 2.5s; }
-.welcome-line-5 { animation-delay: 3s; }
-.welcome-line-6 { animation-delay: 3.5s; }
-.welcome-line-7 { animation-delay: 4s; }
-.welcome-line-8 { animation-delay: 4.5s; }
-.welcome-line-9 { animation-delay: 5s; text-shadow: 0 0 18px rgb(74 222 128 / 35%); }
-
-@keyframes smc-candle-form {
-  from { opacity: 0; transform: translateY(7px) scaleY(.72); }
-  to { opacity: .98; transform: translateY(0) scaleY(1); }
-}
-@keyframes smc-annotation-appear {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes smc-line-draw { to { stroke-dashoffset: 0; } }
-@keyframes smc-sweep-pulse {
-  0% { opacity: .95; transform: scale(.72); }
-  75%, 100% { opacity: 0; transform: scale(1.65); }
-}
-@keyframes welcome-rise-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .smc-candle, .smc-equal-lows, .smc-sweep, .smc-bos, .smc-poi,
-  .smc-dollar-level, .smc-long-tool, .welcome-line, .smc-bos path,
-  .smc-bos .smc-bos-tick, .smc-sweep-ring {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-    stroke-dashoffset: 0 !important;
+  .smc-candle, .smc-mss, .smc-equal-lows, .smc-sweep, .smc-poi, .smc-dollar-level, .smc-long-tool, .smc-symbol, .smc-brand, .smc-price-guide, .smc-sweep-ring {
+    animation: none !important; opacity: 1 !important; transform: none !important;
   }
+  .welcome-type-cursor { display: none; }
 }
