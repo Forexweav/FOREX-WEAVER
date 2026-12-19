@@ -7,6 +7,7 @@ import { resendVerificationAction } from "@/app/actions";
 import { requireUser } from "@/lib/guard";
 import { getAccount } from "@/lib/account-service";
 import { TypewriterWelcome } from "@/components/TypewriterWelcome";
+import { DashboardVideo } from "@/components/DashboardVideo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dashboard" };
@@ -33,17 +34,8 @@ export default async function Dashboard() {
         className="relative mb-5 min-h-[620px] overflow-hidden rounded-2xl border border-slate-800 bg-black px-3 py-6 text-white shadow-lg sm:min-h-[700px] sm:px-7 sm:py-8"
         aria-labelledby="welcome-title"
       >
-        <video
-          className="absolute inset-0 h-full w-full object-cover object-top"
-          src="/VID-20261219-WA0127.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-        />
-        <div className="absolute inset-0 bg-black/35" aria-hidden="true" />
+        <DashboardVideo />
+        <div className="pointer-events-none absolute inset-0 bg-black/35" aria-hidden="true" />
         <div className="relative z-10 mx-auto max-w-5xl">
           <TypewriterWelcome />
         </div>
