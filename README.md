@@ -33,7 +33,7 @@ Responsive, installable (PWA) platform for disciplined, risk-controlled trading 
 - Registration, login, logout and secure sessions (random token in an HttpOnly cookie; only its SHA-256 hash is stored).
 - Argon2id password hashing, email verification and password recovery.
 - Shared database-backed rate limiting for authentication flows.
-- Private developer registration link with email allowlist and a hard cap of five developer accounts including the owner.
+- Five fixed developer slots including the owner, with owner-generated, slot-specific, single-use invitation links that expire after 7 days and can optionally be bound to an email address.
 - Profile editing, profile picture upload, password change, account data export and account deletion.
 - Accounts with payment history are anonymised rather than erased, preserving required financial records.
 - Security headers, dark mode, responsive navigation and a PWA service worker that does not cache account pages.
@@ -51,6 +51,7 @@ Responsive, installable (PWA) platform for disciplined, risk-controlled trading 
 - Feedback moderation and announcement publishing.
 - Support contact settings.
 - Read-only operations and risk/safety views for platform records, worker telemetry, engine locks and risk events.
+- Five-slot developer access manager with one-time, expiring invitation links.
 
 ## Run locally
 
@@ -65,7 +66,7 @@ npm run dev
 
 With no `SMTP_HOST` set, verification and reset emails are printed to the server console.
 
-Developer registration link: `/register/developer?invite=<DEVELOPER_INVITE_CODE>`. Only emails in `OWNER_EMAIL` / `DEVELOPER_ALLOWLIST` can register through it, and only five developer slots can ever be claimed.
+Developer invitations are generated from the owner dashboard under **Developer slots 1–5**. Each invitation is tied to one available slot, is single-use, expires after 7 days, and can optionally be restricted to a specific email. The raw token is shown only when generated; only its hash is stored.
 
 ## Tests and CI
 
