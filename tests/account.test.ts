@@ -5,6 +5,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { registerUser, validateSession, login } from "@/lib/auth-service";
+import { sha256Hex } from "@/lib/crypto";
 import { changePassword, deleteAccount, exportUserData, updateProfile } from "@/lib/account-service";
 import { MAX_IMAGE_BYTES, readImage, saveImage, sniffImage, UploadError } from "@/lib/uploads";
 import { goodPassword, makeTestDb } from "./helpers";
@@ -80,8 +81,10 @@ describe("password change, export, deletion", () => {
   });
 
   it("frees a developer slot when a developer deletes their account", async () => {
-    const env = { OWNER_EMAIL: "own@example.com", DEVELOPER_INVITE_CODE: "c" } as unknown as NodeJS.ProcessEnv;
-    const { user } = await registerUser(db, { username: "dev_free", email: "own@example.com", password: goodPassword }, { developerInviteCode: "c", env });
+    const env = { OWNER_EMAIL: "own@example.com" } as unknown as NodeJS.ProcessEnv;
+    const token = "developer-slot-token-for-account-deletion-test";
+    await db.update(schema.developerSlots).set({ invitedEmail: "own@example.com", inviteTokenHash: sha256Hex(token), inviteExpiresAt: new Date(Date.now() + 60_000) }).where(eq(schema.developerSlots.slot, 1));
+    const { user } = await registerUser(db, { username: "dev_free", email: "own@example.com", password: goodPassword }, { developerInviteCode: token, env });
     await db.update(schema.users).set({ role: "developer" }).where(eq(schema.users.id, user.id)); // owner deletion is blocked separately
     await deleteAccount(db, user.id, goodPassword);
     const slots = await db.select().from(schema.developerSlots);
