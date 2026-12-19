@@ -27,7 +27,7 @@ export function Shell({ children, user }: { children: React.ReactNode; user?: { 
           ) : (
             <nav aria-label="Account" className="flex items-center gap-2">
               <Link href="/login" className="btn-secondary">Log in</Link>
-              <Link href="/register" className="btn">Start free trial</Link>
+              <Link href="/register" className="btn">Create free account</Link>
             </nav>
           )}
         </div>

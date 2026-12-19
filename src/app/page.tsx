@@ -18,10 +18,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           Swing and scalping engines, daily loss protection, and control from any phone or computer. You keep ownership of your account and funds.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/register" className="btn w-full sm:w-auto">Start 7-day free trial</Link>
+          <Link href="/register" className="btn w-full sm:w-auto">Get free DEMO access</Link>
           <Link href="/login" className="btn-secondary w-full sm:w-auto">Log in</Link>
         </div>
-        <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">Then $30 per month. New accounts start in DEMO mode.</p>
+        <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">Full DEMO access is free for every account. LIVE access is not currently available.</p>
       </section>
       <p className="card text-sm text-slate-700 dark:text-slate-300">
         <strong>Risk warning:</strong> Trading leveraged products carries a high risk of loss. Daily loss limits are safeguards, not guarantees; slippage and gaps can cause losses to exceed them. Past results do not guarantee future results. Forex Weaver does not hold your trading funds.

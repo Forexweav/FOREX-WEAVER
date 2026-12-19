@@ -24,7 +24,19 @@ export default async function Dashboard() {
 
   return (
     <Shell user={user}>
-      <h1 className="mb-4 text-2xl font-bold">Welcome, {acct?.profile?.displayName ?? user.username}</h1>
+      <section className="relative mb-5 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 px-5 py-7 text-white shadow-lg sm:px-8 sm:py-9" aria-labelledby="welcome-title">
+        <svg aria-hidden="true" viewBox="0 0 720 190" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.16]">
+          <path d="M0 150 L55 132 L95 143 L145 88 L190 106 L235 68 L280 91 L325 52 L370 75 L420 35 L465 58 L510 24 L555 47 L605 15 L650 36 L720 8" fill="none" stroke="#34d399" strokeWidth="2" />
+          {Array.from({ length: 16 }, (_, i) => <g key={i} stroke="#94a3b8" strokeWidth="2"><path d={"M" + (35 + i * 44) + " " + (45 + (i % 4) * 17) + " v" + (55 + (i % 3) * 13)} /><rect x={29 + i * 44} y={66 + (i % 4) * 17} width="12" height={24 + (i % 3) * 8} fill="#34d399" fillOpacity=".65" /></g>)}
+        </svg>
+        <div className="relative z-10 max-w-2xl">
+          <p className="mb-2 text-xs font-semibold tracking-[0.22em] text-emerald-300">WELCOME TO</p>
+          <h1 id="welcome-title" className="text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">𝐅❼ℜᴏᴇˣ ᵂᴇᴬｖᴱʀ 📊</h1>
+          <p className="mt-2 text-sm font-semibold tracking-wide text-emerald-200 sm:text-base">WHERE STRATEGY MEETS MARKET IMPACTS 📉📊📈</p>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-200">Trade with discipline. Protect your capital, control your emotions, and let your strategy—not fear or greed—guide every decision.</p>
+          <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-emerald-300">Welcome back, {acct?.profile?.displayName ?? user.username}</p>
+        </div>
+      </section>
 
       {!user.emailVerifiedAt && (
         <div className="card mb-4 border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950">
@@ -35,8 +47,8 @@ export default async function Dashboard() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Account ID</h2><p className="mt-1 font-mono text-lg">{user.accountId}</p></section>
-        <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Subscription</h2><p className="mt-1 text-lg">{subText}</p></section>
-        <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Account mode</h2><p className="mt-1 text-lg font-semibold uppercase">{risk?.activeMode ?? "demo"}</p></section>
+        <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Access</h2><p className="mt-1 text-lg">{subText}</p></section>
+        <section className="card"><h2 className="text-sm font-medium text-slate-600 dark:text-slate-400">Trading environment</h2><p className="mt-1 text-lg font-semibold uppercase">DEMO ONLY</p></section>
       </div>
 
       <section className="card mt-4" aria-labelledby="trading">
