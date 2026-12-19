@@ -30,30 +30,30 @@ body { @apply bg-slate-50 text-slate-900 antialiased; overflow-x: hidden; }
 .smc-equal-lows, .smc-sweep, .smc-bos, .smc-poi, .smc-dollar-level, .smc-long-tool {
   opacity: 0;
 }
-.smc-equal-lows { animation: smc-annotation-appear .65s ease-out 2.8s forwards; }
+.smc-equal-lows { animation: smc-annotation-appear .65s ease-out 6.5s forwards; }
 .smc-equal-lows path { fill: none; stroke: #fbbf24; stroke-width: 1.8; stroke-dasharray: 3 5; }
 .smc-equal-lows circle { fill: #fbbf24; }
 .smc-equal-lows text { fill: #fcd34d; font-size: 12px; font-weight: 700; letter-spacing: .7px; }
 
-.smc-sweep { animation: smc-annotation-appear .6s ease-out 3.55s forwards; }
+.smc-sweep { animation: smc-annotation-appear .6s ease-out 7.25s forwards; }
 .smc-sweep-stem { fill: none; stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 4 4; }
 .smc-sweep circle { fill: #fbbf24; }
-.smc-sweep-ring { fill: none !important; stroke: #fbbf24; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: smc-sweep-pulse 1.7s ease-out 4.1s infinite; }
+.smc-sweep-ring { fill: none !important; stroke: #fbbf24; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: smc-sweep-pulse 1.7s ease-out 7.8s infinite; }
 .smc-sweep text { fill: #fcd34d; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
 
-.smc-bos { animation: smc-annotation-appear .55s ease-out 6.9s forwards; }
-.smc-bos path { fill: none; stroke: #38bdf8; stroke-width: 2.2; stroke-dasharray: 100; stroke-dashoffset: 100; animation: smc-line-draw .7s ease-out 6.9s forwards; }
-.smc-bos .smc-bos-tick { stroke-dasharray: 12; stroke-dashoffset: 12; animation: smc-line-draw .35s ease-out 7.35s forwards; }
+.smc-bos { animation: smc-annotation-appear .55s ease-out 8.45s forwards; }
+.smc-bos path { fill: none; stroke: #38bdf8; stroke-width: 2.2; stroke-dasharray: 100; stroke-dashoffset: 100; animation: smc-line-draw .7s ease-out 8.45s forwards; }
+.smc-bos .smc-bos-tick { stroke-dasharray: 12; stroke-dashoffset: 12; animation: smc-line-draw .35s ease-out 8.9s forwards; }
 .smc-bos text { fill: #7dd3fc; font-size: 15px; font-weight: 900; letter-spacing: 1px; }
 
-.smc-poi { animation: smc-annotation-appear .7s ease-out 8.8s forwards; }
+.smc-poi { animation: smc-annotation-appear .7s ease-out 9.45s forwards; }
 .smc-poi text { fill: #f1f5f9; font-size: 18px; font-weight: 800; letter-spacing: 2px; }
 
-.smc-dollar-level { animation: smc-annotation-appear .6s ease-out 10.1s forwards; }
+.smc-dollar-level { animation: smc-annotation-appear .6s ease-out 10.45s forwards; }
 .smc-dollar-level path { fill: none; stroke: #fbbf24; stroke-width: 1.8; stroke-dasharray: 3 4; }
 .smc-dollar-level text { fill: #fbbf24; font-size: 18px; font-weight: 800; letter-spacing: 1px; }
 
-.smc-long-tool { animation: smc-annotation-appear .85s ease-out 11.4s forwards; }
+.smc-long-tool { animation: smc-annotation-appear .85s ease-out 11.45s forwards; }
 .smc-long-tool path { fill: none; stroke: #e2e8f0; stroke-width: 1.2; stroke-dasharray: 5 4; }
 .smc-long-tool text { fill: #f8fafc; font-size: 10px; font-weight: 800; letter-spacing: .7px; }
 .smc-long-tool text:nth-of-type(2) { fill: #4ade80; font-size: 14px; }
