@@ -28,61 +28,107 @@ export default async function Dashboard() {
 
   return (
     <Shell user={user}>
-      <section className="relative mb-5 overflow-hidden min-h-[430px] rounded-2xl border border-slate-700 bg-black px-4 py-10 text-center text-white shadow-lg sm:px-8 sm:py-12" aria-labelledby="welcome-title">
-        <svg aria-hidden="true" viewBox="0 0 900 340" preserveAspectRatio="none" className="welcome-chart pointer-events-none absolute inset-0 h-full w-full">
-          <defs>
-            <linearGradient id="welcome-poi-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#64748b" stopOpacity=".12" /><stop offset="1" stopColor="#94a3b8" stopOpacity=".28" /></linearGradient>
-            <linearGradient id="welcome-target-fill" x1="0" x2="1"><stop offset="0" stopColor="#22c55e" stopOpacity=".10" /><stop offset="1" stopColor="#22c55e" stopOpacity=".28" /></linearGradient>
-          </defs>
-          <g className="welcome-grid" stroke="#64748b" strokeOpacity=".25" strokeWidth="1">
-            <path d="M0 68H900 M0 136H900 M0 204H900 M0 272H900 M150 0V340 M300 0V340 M450 0V340 M600 0V340 M750 0V340" />
-          </g>
-          <rect className="welcome-target-zone" x="650" y="28" width="170" height="250" rx="2" fill="url(#welcome-target-fill)" stroke="#22c55e" strokeOpacity=".65" />
-          <rect className="welcome-poi-zone" x="130" y="276" width="520" height="48" rx="2" fill="url(#welcome-poi-fill)" stroke="#94a3b8" strokeOpacity=".8" />
-          <rect className="welcome-risk-zone" x="650" y="278" width="170" height="46" fill="#64748b" fillOpacity=".25" stroke="#94a3b8" strokeOpacity=".55" />
-          <path className="welcome-level welcome-bos" d="M25 112H218 M250 32H795" />
-          <path className="welcome-level welcome-liquidity" d="M455 244H610" />
-          <path className="welcome-price-path" d="M20 278 L48 112 L145 309 L250 32 L285 142 L330 82 L375 190 L420 125 L465 244 L510 170 L550 246 L580 195 L620 248 L650 286 L815 12" />
-          <path className="welcome-sweep-path" d="M650 286 L815 12" />
-          {[
-            [30,112,278,278,112],[72,112,210,145,205],[145,160,309,180,290],
-            [190,230,290,290,230],[250,32,142,142,32],[285,82,150,95,140],
-            [330,82,190,190,82],[375,125,220,140,205],[420,125,244,244,125],
-            [465,170,260,180,250],[510,170,246,246,175],[550,195,270,205,255],
-            [580,195,248,248,202],[620,230,286,250,278],[660,245,286,278,250],
-            [700,170,270,260,185],[740,100,230,220,112],[780,12,145,135,22]
-          ].map(([x, high, low, open, close], i) => {
-            const bullish = close < open;
-            const bodyY = Math.min(open, close);
-            const bodyHeight = Math.max(5, Math.abs(open - close));
-            return <g key={x} className={`welcome-candle ${bullish ? "is-bullish" : "is-bearish"}`} style={{ animationDelay: `${i * 0.32}s` }}>
-              <path d={`M${x} ${high}V${low}`} />
-              <rect x={x - 5} y={bodyY} width="10" height={bodyHeight} rx="1" />
-            </g>;
-          })}
-          <g className="welcome-liquidity-marks" fill="#fbbf24" fontSize="13" fontWeight="700">
-            <text x="475" y="263">＄　💰　💰　＄</text>
-          </g>
-          <g className="welcome-chart-labels" fontSize="12" fontWeight="800">
-            <text x="28" y="101" className="label-bos-one">BOS</text>
-            <text x="540" y="22" className="label-bos-two">BOS ↑</text>
-            <text x="350" y="316" className="label-poi">POI</text>
-            <text x="460" y="235" className="label-liquidity">LIQUIDITY / EQUAL LOWS</text>
-            <text x="653" y="300" className="label-sweep">LIQUIDITY SWEEP</text>
-            <text x="555" y="185" className="label-pullback">PULLBACK</text>
-            <text x="748" y="16" className="label-continuation">CONTINUATION ↑</text>
-          </g>
-        </svg>
-        <div className="welcome-copy relative z-10 mx-auto max-w-5xl">
-          <h1 id="welcome-title" className="welcome-line welcome-line-1 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">WELCOME TO 𝐅❼ℜᴏᴇˣ ᵂᴇᴬｖᴱʀ 📊</h1>
-          <p className="welcome-line welcome-line-2 mt-4 text-base font-bold tracking-wide text-sky-200 sm:text-2xl">WHERE STRATEGY MEETS MARKET IMPACTS 📉📊📈</p>
-          <p className="welcome-line welcome-line-3 mt-8 text-lg font-extrabold tracking-wide sm:text-2xl">MASTER YOUR MIND. MASTER YOUR TRADING.</p>
-          <p className="welcome-line welcome-line-4 mt-5 text-base leading-relaxed text-slate-200 sm:text-xl">The market rewards discipline, not desperation.</p>
-          <p className="welcome-line welcome-line-5 mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Control your emotions. Respect your strategy. Protect your capital.</p>
-          <p className="welcome-line welcome-line-6 mt-2 text-base leading-relaxed text-slate-100 sm:text-xl">Never let fear, greed or impatience make your decisions.</p>
-          <p className="welcome-line welcome-line-7 mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Every trade does not need to be a winner. Every decision must follow a plan.</p>
-          <p className="welcome-line welcome-line-8 mt-6 text-base leading-relaxed text-slate-100 sm:text-xl">Stay patient. Stay disciplined. Trade with purpose. Your greatest trading advantage is self-control.</p>
-          <p className="welcome-line welcome-line-9 mt-8 text-lg font-extrabold tracking-wide text-sky-300 sm:text-2xl">DISCIPLINE BUILDS CONSISTENCY. 💎</p>
+      <section className="mb-5 overflow-hidden rounded-2xl border border-slate-800 bg-black px-3 py-5 text-white shadow-lg sm:px-7 sm:py-7" aria-labelledby="welcome-title">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 text-left">
+            <span className="text-xs font-semibold tracking-[0.22em] text-slate-400 sm:text-sm">EUR / USD · 1H · SMC STRUCTURE</span>
+            <span className="text-[10px] font-medium tracking-widest text-slate-500">EDUCATIONAL ANIMATION</span>
+          </div>
+          <svg aria-label="Animated SMC example showing equal-low liquidity, a sweep, bullish break of structure, point of interest, dollar level and long position tool" role="img" viewBox="0 0 900 370" preserveAspectRatio="xMidYMid meet" className="smc-structure-chart block h-auto w-full">
+            <defs>
+              <linearGradient id="smc-poi-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#94a3b8" stopOpacity=".12" />
+                <stop offset="1" stopColor="#94a3b8" stopOpacity=".28" />
+              </linearGradient>
+              <linearGradient id="smc-profit-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#22c55e" stopOpacity=".30" />
+                <stop offset="1" stopColor="#22c55e" stopOpacity=".10" />
+              </linearGradient>
+              <linearGradient id="smc-stop-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#ef4444" stopOpacity=".10" />
+                <stop offset="1" stopColor="#ef4444" stopOpacity=".26" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="896" height="364" rx="8" fill="#05070b" stroke="#334155" strokeOpacity=".55" />
+            <g className="smc-grid" stroke="#475569" strokeOpacity=".22" strokeWidth="1">
+              <path d="M20 70H880 M20 130H880 M20 190H880 M20 250H880 M20 310H880 M100 18V350 M200 18V350 M300 18V350 M400 18V350 M500 18V350 M600 18V350 M700 18V350 M800 18V350" />
+            </g>
+
+            <g className="smc-candles">
+              {[
+                [48,190,230,198,216],[70,205,248,218,238],[92,225,264,242,226],
+                [114,212,250,228,244],[136,230,276,246,264],[158,244,280,266,252],
+                [180,232,268,252,236],[202,230,280,238,260],[224,242,278,260,248],
+                [246,230,284,250,270],[268,246,320,274,252],[290,228,264,252,236],
+                [312,210,244,236,218],[334,190,228,218,198],[356,168,210,198,178],
+                [378,150,190,178,158],[400,142,182,158,174],[422,154,198,174,190],
+                [444,172,218,190,210],[466,194,238,210,228],[488,212,254,228,244],
+                [510,220,256,244,226],[532,194,236,226,204],[554,172,214,204,182],
+                [576,156,194,182,166],[598,142,180,166,150],[620,130,168,150,138],
+                [642,128,170,138,156],[664,144,186,156,172]
+              ].map(([x, high, low, open, close], i) => {
+                const bullish = close < open;
+                const bodyY = Math.min(open, close);
+                const bodyHeight = Math.max(9, Math.abs(open - close));
+                return (
+                  <g key={x} className={"smc-candle " + (bullish ? "is-bullish" : "is-bearish")} style={{ animationDelay: (i * 0.23) + "s" }}>
+                    <path className="smc-wick" d={"M" + x + " " + high + "V" + low} />
+                    <rect className="smc-body" x={x - 4} y={bodyY} width="8" height={bodyHeight} rx="1" />
+                  </g>
+                );
+              })}
+            </g>
+
+            <g className="smc-equal-lows">
+              <path d="M112 280H270" />
+              <circle cx="158" cy="280" r="3.5" />
+              <circle cx="202" cy="280" r="3.5" />
+              <text x="112" y="267">EQUAL LOWS / LIQUIDITY</text>
+            </g>
+            <g className="smc-sweep">
+              <path className="smc-sweep-stem" d="M268 280V320" />
+              <circle className="smc-sweep-ring" cx="268" cy="320" r="12" />
+              <circle cx="268" cy="320" r="3.5" />
+              <text x="282" y="326">LIQUIDITY SWEEP</text>
+            </g>
+
+            <g className="smc-bos">
+              <path d="M292 207H386" />
+              <path className="smc-bos-tick" d="M386 207V195" />
+              <text x="390" y="198">BOS</text>
+            </g>
+
+            <g className="smc-poi">
+              <rect x="430" y="222" width="158" height="48" rx="2" fill="url(#smc-poi-fill)" stroke="#cbd5e1" strokeOpacity=".8" />
+              <text x="509" y="251" textAnchor="middle">POI</text>
+            </g>
+
+            <g className="smc-dollar-level">
+              <path d="M594 242H710" />
+              <text x="594" y="262">$　$　$　$</text>
+            </g>
+
+            <g className="smc-long-tool">
+              <rect x="738" y="70" width="112" height="153" rx="2" fill="url(#smc-profit-fill)" stroke="#22c55e" strokeOpacity=".75" />
+              <rect x="738" y="223" width="112" height="82" rx="2" fill="url(#smc-stop-fill)" stroke="#ef4444" strokeOpacity=".75" />
+              <path d="M720 70H870 M710 223H875 M720 305H870" />
+              <text x="794" y="98" textAnchor="middle">TAKE PROFIT</text>
+              <text x="794" y="213" textAnchor="middle">LONG</text>
+              <text x="794" y="291" textAnchor="middle">STOP LOSS</text>
+              <text x="794" y="239" textAnchor="middle">ENTRY</text>
+            </g>
+          </svg>
+          <div className="welcome-copy mx-auto max-w-5xl px-1 pt-4 text-center">
+            <h1 id="welcome-title" className="welcome-line welcome-line-1 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">WELCOME TO 𝐅❼ℜᴏᴇˣ ᵂᴇᴬｖᴱʀ 📊</h1>
+            <p className="welcome-line welcome-line-2 mt-3 text-base font-bold tracking-wide text-sky-200 sm:text-2xl">WHERE STRATEGY MEETS MARKET IMPACTS 📉📊📈</p>
+            <p className="welcome-line welcome-line-3 mt-6 text-lg font-extrabold tracking-wide sm:text-2xl">MASTER YOUR MIND. MASTER YOUR TRADING.</p>
+            <p className="welcome-line welcome-line-4 mt-4 text-base leading-relaxed text-slate-200 sm:text-xl">The market rewards discipline, not desperation.</p>
+            <p className="welcome-line welcome-line-5 mt-4 text-base leading-relaxed text-slate-100 sm:text-xl">Control your emotions. Respect your strategy. Protect your capital.</p>
+            <p className="welcome-line welcome-line-6 mt-2 text-base leading-relaxed text-slate-100 sm:text-xl">Never let fear, greed or impatience make your decisions.</p>
+            <p className="welcome-line welcome-line-7 mt-4 text-base leading-relaxed text-slate-100 sm:text-xl">Every trade does not need to be a winner. Every decision must follow a plan.</p>
+            <p className="welcome-line welcome-line-8 mt-4 text-base leading-relaxed text-slate-100 sm:text-xl">Stay patient. Stay disciplined. Trade with purpose. Your greatest trading advantage is self-control.</p>
+            <p className="welcome-line welcome-line-9 mt-5 text-lg font-extrabold tracking-wide text-sky-300 sm:text-2xl">DISCIPLINE BUILDS CONSISTENCY. 💎</p>
+          </div>
         </div>
       </section>
 
