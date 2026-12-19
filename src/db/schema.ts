@@ -170,6 +170,9 @@ export const developerSlots = pgTable(
   {
     slot: integer("slot").primaryKey(), // 1..5
     email: varchar("email", { length: 254 }),
+    invitedEmail: varchar("invited_email", { length: 254 }),
+    inviteTokenHash: varchar("invite_token_hash", { length: 64 }),
+    inviteExpiresAt: timestamp("invite_expires_at", { withTimezone: true }),
     claimedByUserId: uuid("claimed_by_user_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
