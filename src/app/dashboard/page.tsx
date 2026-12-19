@@ -30,48 +30,53 @@ export default async function Dashboard() {
     <Shell user={user}>
       <section className="mb-5 overflow-hidden rounded-2xl border border-slate-800 bg-black px-3 py-5 text-white shadow-lg sm:px-7 sm:py-7" aria-labelledby="welcome-title">
         <div className="mx-auto max-w-5xl">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 text-left">
-            <span className="text-xs font-semibold tracking-[0.22em] text-slate-400 sm:text-sm">EUR / USD · 1H · SMC STRUCTURE</span>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1 text-left">
+            <div>
+              <p className="text-sm font-semibold tracking-wide text-slate-100 sm:text-lg">Euro / U.S. Dollar · 1h · OANDA</p>
+              <p className="mt-1 text-[10px] font-semibold tracking-[0.22em] text-sky-300 sm:text-xs">EURUSD · SMC PRICE ACTION EXAMPLE</p>
+            </div>
             <span className="text-[10px] font-medium tracking-widest text-slate-500">EDUCATIONAL ANIMATION</span>
           </div>
-          <svg aria-label="Animated SMC example showing equal-low liquidity, a sweep, bullish break of structure, point of interest, dollar level and long position tool" role="img" viewBox="0 0 900 370" preserveAspectRatio="xMidYMid meet" className="smc-structure-chart block h-auto w-full">
+          <svg aria-label="EURUSD one-hour SMC example: price forms equal lows, sweeps liquidity into the point of interest, then rallies through break of structure; dollar liquidity marks and a long-position tool appear" role="img" viewBox="0 0 900 470" preserveAspectRatio="xMidYMid meet" className="smc-structure-chart block h-auto w-full">
             <defs>
               <linearGradient id="smc-poi-fill" x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0" stopColor="#94a3b8" stopOpacity=".12" />
-                <stop offset="1" stopColor="#94a3b8" stopOpacity=".28" />
+                <stop offset="1" stopColor="#94a3b8" stopOpacity=".30" />
               </linearGradient>
               <linearGradient id="smc-profit-fill" x1="0" x2="0" y1="0" y2="1">
                 <stop offset="0" stopColor="#22c55e" stopOpacity=".30" />
-                <stop offset="1" stopColor="#22c55e" stopOpacity=".10" />
+                <stop offset="1" stopColor="#22c55e" stopOpacity=".12" />
               </linearGradient>
               <linearGradient id="smc-stop-fill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#ef4444" stopOpacity=".10" />
-                <stop offset="1" stopColor="#ef4444" stopOpacity=".26" />
+                <stop offset="0" stopColor="#ef4444" stopOpacity=".12" />
+                <stop offset="1" stopColor="#ef4444" stopOpacity=".28" />
               </linearGradient>
             </defs>
-            <rect x="2" y="2" width="896" height="364" rx="8" fill="#05070b" stroke="#334155" strokeOpacity=".55" />
+            <rect x="2" y="2" width="896" height="466" rx="8" fill="#05070b" stroke="#334155" strokeOpacity=".55" />
             <g className="smc-grid" stroke="#475569" strokeOpacity=".22" strokeWidth="1">
-              <path d="M20 70H880 M20 130H880 M20 190H880 M20 250H880 M20 310H880 M100 18V350 M200 18V350 M300 18V350 M400 18V350 M500 18V350 M600 18V350 M700 18V350 M800 18V350" />
+              <path d="M20 80H880 M20 150H880 M20 220H880 M20 290H880 M20 360H880 M110 18V450 M220 18V450 M330 18V450 M440 18V450 M550 18V450 M660 18V450 M770 18V450" />
             </g>
 
             <g className="smc-candles">
               {[
-                [48,190,230,198,216],[70,205,248,218,238],[92,225,264,242,226],
-                [114,212,250,228,244],[136,230,276,246,264],[158,244,280,266,252],
-                [180,232,268,252,236],[202,230,280,238,260],[224,242,278,260,248],
-                [246,230,284,250,270],[268,246,320,274,252],[290,228,264,252,236],
-                [312,210,244,236,218],[334,190,228,218,198],[356,168,210,198,178],
-                [378,150,190,178,158],[400,142,182,158,174],[422,154,198,174,190],
-                [444,172,218,190,210],[466,194,238,210,228],[488,212,254,228,244],
-                [510,220,256,244,226],[532,194,236,226,204],[554,172,214,204,182],
-                [576,156,194,182,166],[598,142,180,166,150],[620,130,168,150,138],
-                [642,128,170,138,156],[664,144,186,156,172]
+                [30,105,275,135,240],[48,190,335,240,305],[66,260,380,305,350],[84,315,420,350,390],
+                [102,340,430,390,405],[120,350,425,405,375],[138,320,400,375,345],[156,290,380,345,310],
+                [174,250,350,310,270],[192,220,315,270,240],[210,200,290,240,215],[228,205,300,215,260],
+                [246,240,330,260,305],[264,285,360,305,335],[282,300,375,335,315],[300,280,355,315,290],
+                [318,255,330,290,270],[336,230,310,270,245],[354,215,290,245,225],[372,205,280,225,250],
+                [390,225,310,250,285],[408,260,340,285,320],[426,295,365,320,345],[444,310,380,345,325],
+                [462,285,360,325,300],[480,260,340,300,275],[498,245,320,275,255],[516,230,310,255,280],
+                [534,250,335,280,305],[552,275,355,305,330],[570,295,375,330,350],[588,310,385,350,325],
+                [606,285,360,325,300],[624,265,345,300,280],[642,250,330,280,305],[660,275,360,305,335],
+                [678,300,390,335,365],[696,330,435,365,405],[714,350,455,405,385],
+                [732,95,425,385,130],[750,80,165,130,100],[768,90,180,100,145],[786,125,205,145,180],
+                [804,150,220,180,195],[822,160,225,195,170],[840,145,210,170,185]
               ].map(([x, high, low, open, close], i) => {
                 const bullish = close < open;
                 const bodyY = Math.min(open, close);
-                const bodyHeight = Math.max(9, Math.abs(open - close));
+                const bodyHeight = Math.max(8, Math.abs(open - close));
                 return (
-                  <g key={x} className={"smc-candle " + (bullish ? "is-bullish" : "is-bearish")} style={{ animationDelay: (i * 0.23) + "s" }}>
+                  <g key={x} className={"smc-candle " + (bullish ? "is-bullish" : "is-bearish")} style={{ animationDelay: (i * 0.14) + "s" }}>
                     <path className="smc-wick" d={"M" + x + " " + high + "V" + low} />
                     <rect className="smc-body" x={x - 4} y={bodyY} width="8" height={bodyHeight} rx="1" />
                   </g>
@@ -80,42 +85,43 @@ export default async function Dashboard() {
             </g>
 
             <g className="smc-equal-lows">
-              <path d="M112 280H270" />
-              <circle cx="158" cy="280" r="3.5" />
-              <circle cx="202" cy="280" r="3.5" />
-              <text x="112" y="267">EQUAL LOWS / LIQUIDITY</text>
+              <path d="M100 405H290" />
+              <circle cx="120" cy="405" r="3.5" />
+              <circle cx="264" cy="405" r="3.5" />
+              <text x="105" y="393">EQUAL LOWS / LIQUIDITY</text>
             </g>
+
             <g className="smc-sweep">
-              <path className="smc-sweep-stem" d="M268 280V320" />
-              <circle className="smc-sweep-ring" cx="268" cy="320" r="12" />
-              <circle cx="268" cy="320" r="3.5" />
-              <text x="282" y="326">LIQUIDITY SWEEP</text>
+              <path className="smc-sweep-stem" d="M714 405V452" />
+              <circle className="smc-sweep-ring" cx="714" cy="452" r="12" />
+              <circle cx="714" cy="452" r="3.5" />
+              <text x="570" y="447">LIQUIDITY SWEEP</text>
             </g>
 
             <g className="smc-bos">
-              <path d="M292 207H386" />
-              <path className="smc-bos-tick" d="M386 207V195" />
-              <text x="390" y="198">BOS</text>
+              <path d="M155 235H255" />
+              <path className="smc-bos-tick" d="M255 235V220" />
+              <text x="263" y="225">BOS</text>
             </g>
 
             <g className="smc-poi">
-              <rect x="430" y="222" width="158" height="48" rx="2" fill="url(#smc-poi-fill)" stroke="#cbd5e1" strokeOpacity=".8" />
-              <text x="509" y="251" textAnchor="middle">POI</text>
+              <rect x="145" y="365" width="610" height="78" rx="2" fill="url(#smc-poi-fill)" stroke="#cbd5e1" strokeOpacity=".8" />
+              <text x="450" y="410" textAnchor="middle">POI</text>
             </g>
 
             <g className="smc-dollar-level">
-              <path d="M594 242H710" />
-              <text x="594" y="262">$　$　$　$</text>
+              <path d="M285 315H625" />
+              <text x="430" y="305" textAnchor="middle">$　$　$　$</text>
             </g>
 
             <g className="smc-long-tool">
-              <rect x="738" y="70" width="112" height="153" rx="2" fill="url(#smc-profit-fill)" stroke="#22c55e" strokeOpacity=".75" />
-              <rect x="738" y="223" width="112" height="82" rx="2" fill="url(#smc-stop-fill)" stroke="#ef4444" strokeOpacity=".75" />
-              <path d="M720 70H870 M710 223H875 M720 305H870" />
-              <text x="794" y="98" textAnchor="middle">TAKE PROFIT</text>
-              <text x="794" y="213" textAnchor="middle">LONG</text>
-              <text x="794" y="291" textAnchor="middle">STOP LOSS</text>
-              <text x="794" y="239" textAnchor="middle">ENTRY</text>
+              <rect x="760" y="82" width="76" height="233" rx="2" fill="url(#smc-profit-fill)" stroke="#22c55e" strokeOpacity=".75" />
+              <rect x="760" y="315" width="76" height="116" rx="2" fill="url(#smc-stop-fill)" stroke="#ef4444" strokeOpacity=".75" />
+              <path d="M744 82H850 M744 315H850 M744 431H850" />
+              <text x="798" y="110" textAnchor="middle">TP</text>
+              <text x="798" y="300" textAnchor="middle">LONG</text>
+              <text x="798" y="382" textAnchor="middle">SL</text>
+              <text x="798" y="330" textAnchor="middle">ENTRY</text>
             </g>
           </svg>
           <div className="welcome-copy mx-auto max-w-5xl px-1 pt-4 text-center">
