@@ -52,7 +52,7 @@ export default async function AdminDashboard() {
       <div className="mb-5">
         <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Restricted · Owner only</p>
         <h1 className="mt-1 text-2xl font-bold">Platform administration</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Read-only overview. Account, payment, withdrawal and trading controls are not enabled here.</p>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Owner tools for account oversight, feedback, announcements and support details. Payment, withdrawal and trading controls remain disabled.</p>
       </div>
 
       <section aria-label="Platform overview" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -102,8 +102,8 @@ export default async function AdminDashboard() {
           <p className="mt-2 whitespace-pre-wrap text-sm">{item.body}</p>
           <ActionForm action={updateFeedbackAdminAction} submit="Save feedback update">
             <input type="hidden" name="feedbackId" value={item.id} />
-            <Field label="Status (pending, in_progress, resolved)" name="status" defaultValue={item.status} />
-            <TextArea label="Admin response (optional)" name="adminResponse" defaultValue={item.adminResponse ?? ""} maxLength={5000} rows={3} />
+            <div><label htmlFor={`feedback-status-${item.id}`} className="label">Feedback status</label><select id={`feedback-status-${item.id}`} name="status" defaultValue={item.status} className="input"><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>
+            <div><label htmlFor={`feedback-response-${item.id}`} className="label">Admin response (optional)</label><textarea id={`feedback-response-${item.id}`} name="adminResponse" defaultValue={item.adminResponse ?? ""} maxLength={5000} rows={3} className="input" /></div>
           </ActionForm>
         </article>)}</div> : <p className="text-sm text-slate-600 dark:text-slate-400">No feedback has been submitted.</p>}
       </section>
@@ -125,7 +125,7 @@ export default async function AdminDashboard() {
         {(["support_email", "whatsapp_group_url", "telegram_group_url"] as const).map((key) => {
           const current = settings.find((item) => item.key === key)?.value ?? "";
           const label = key === "support_email" ? "Support email" : key === "whatsapp_group_url" ? "WhatsApp group invite URL" : "Telegram group URL";
-          return <div key={key} className="mb-4 last:mb-0"><ActionForm action={updatePlatformSettingAdminAction} submit="Save setting"><input type="hidden" name="key" value={key} /><Field label={label} name="value" defaultValue={current} required={false} maxLength={320} /></ActionForm></div>;
+          return <div key={key} className="mb-4 last:mb-0"><ActionForm action={updatePlatformSettingAdminAction} submit="Save setting"><input type="hidden" name="key" value={key} /><div><label htmlFor={`setting-${key}`} className="label">{label}</label><input id={`setting-${key}`} name="value" type="text" defaultValue={current} maxLength={320} className="input" /></div></ActionForm></div>;
         })}
       </section>
 
