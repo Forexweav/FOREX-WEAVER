@@ -32,13 +32,18 @@ export default async function Dashboard() {
       <section
         className="relative mb-5 min-h-[620px] overflow-hidden rounded-2xl border border-slate-800 bg-black px-3 py-6 text-white shadow-lg sm:min-h-[700px] sm:px-7 sm:py-8"
         aria-labelledby="welcome-title"
-        style={{
-          backgroundImage: "linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.36) 54%, #000 73%, #000 100%), url('/forex-weaver-banner.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center top",
-          backgroundRepeat: "no-repeat",
-        }}
       >
+        <video
+          className="absolute inset-0 h-full w-full object-cover object-top"
+          src="/VID-20261219-WA0127.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-black/35" aria-hidden="true" />
         <div className="relative z-10 mx-auto max-w-5xl">
           <TypewriterWelcome />
         </div>
