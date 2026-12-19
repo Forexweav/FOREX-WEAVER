@@ -25,8 +25,8 @@ body { @apply bg-slate-50 text-slate-900 antialiased; overflow-x: hidden; }
 .smc-candle { opacity: 0; transform-box: fill-box; transform-origin: center bottom; animation: smc-candle-form .34s ease-out both; }
 .smc-wick { stroke-width: 1.8; stroke-linecap: round; }
 .smc-body { stroke-width: 1.15; }
-.smc-candle.is-bullish .smc-wick, .smc-candle.is-bullish .smc-body { stroke: #38bdf8; fill: #0284c7; }
-.smc-candle.is-bearish .smc-wick, .smc-candle.is-bearish .smc-body { stroke: #7dd3fc; fill: #0c4a6e; }
+.smc-candle.is-bullish .smc-wick, .smc-candle.is-bullish .smc-body { stroke: #38bdf8; fill: #061522; }
+.smc-candle.is-bearish .smc-wick, .smc-candle.is-bearish .smc-body { stroke: #7dd3fc; fill: #071018; }
 .smc-mss, .smc-equal-lows, .smc-sweep, .smc-poi, .smc-dollar-level, .smc-long-tool, .smc-symbol, .smc-brand { opacity: 0; }
 .smc-mss { animation: smc-annotation-appear .6s ease-out 3.7s forwards; }
 .smc-mss path { fill: none; stroke: #38bdf8; stroke-width: 1.8; }
