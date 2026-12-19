@@ -74,7 +74,7 @@ export default async function Dashboard() {
                 [612,315,415,360,390],[620,345,435,390,420],[628,370,455,420,440],[636,390,470,440,410],
                 [644,350,445,410,365],[652,305,420,365,325],[660,260,390,325,275],[668,210,355,275,225],
                 [676,160,320,225,175],[684,115,285,175,130],[692,75,250,130,90],[700,45,220,90,60]
-              ].map(([x, high, low, open, close], i) => {              ].map(([x, high, low, open, close], i) => {
+              ].map(([x, high, low, open, close], i) => {
                 const bullish = close < open;
                 const bodyY = Math.min(open, close);
                 const bodyHeight = Math.max(5, Math.abs(open - close));
