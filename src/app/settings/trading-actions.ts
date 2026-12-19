@@ -49,6 +49,7 @@ export async function saveTradingPreferencesAction(_: FormState, form: FormData)
     }).onConflictDoUpdate({
       target: [schema.engineSettings.userId, schema.engineSettings.engine],
       set: {
+        enabled: false,
         lotMode: "fixed",
         fixedLot: lotNumber.toFixed(2),
         dailyLossLimitMinor: loss,
