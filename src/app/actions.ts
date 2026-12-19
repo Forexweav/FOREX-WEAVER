@@ -131,8 +131,9 @@ export async function updateProfileAction(_: FormState, f: FormData): Promise<Fo
       bio: str(f, "bio") || undefined,
       country: str(f, "country") || undefined,
     });
-    const file = f.get("avatar");
-    if (file instanceof File && file.size > 0) await setAvatar(getDb(), user.id, await saveImage(Buffer.from(await file.arrayBuffer()), "avatars"));
+    // The profile picker offers both gallery and camera inputs; use whichever contains a selected file.
+    const file = f.getAll("avatar").find((value): value is File => value instanceof File && value.size > 0);
+    if (file) await setAvatar(getDb(), user.id, await saveImage(Buffer.from(await file.arrayBuffer()), "avatars"));
     revalidatePath("/profile");
     return { ok: "Profile saved." };
   } catch (e) {
