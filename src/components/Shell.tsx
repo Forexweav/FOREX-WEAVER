@@ -6,6 +6,9 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/profile", label: "Profile" },
   { href: "/settings", label: "Settings" },
+  { href: "/referrals", label: "Referrals" },
+  { href: "/feedback", label: "Feedback" },
+  { href: "/help", label: "Help" },
 ];
 
 export function Shell({ children, user }: { children: React.ReactNode; user?: { username: string; accountId: string; role?: string } | null }) {
