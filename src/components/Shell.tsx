@@ -8,7 +8,8 @@ const NAV = [
   { href: "/settings", label: "Settings" },
 ];
 
-export function Shell({ children, user }: { children: React.ReactNode; user?: { username: string; accountId: string } | null }) {
+export function Shell({ children, user }: { children: React.ReactNode; user?: { username: string; accountId: string; role?: string } | null }) {
+  const nav = user?.role === "owner" ? [...NAV, { href: "/admin", label: "Admin" }] : NAV;
   return (
     <div className="flex min-h-dvh flex-col">
       <ServiceWorker />
@@ -19,7 +20,7 @@ export function Shell({ children, user }: { children: React.ReactNode; user?: { 
           {user ? (
             <>
               <nav aria-label="Main" className="hidden items-center gap-1 sm:flex">
-                {NAV.map((n) => <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">{n.label}</Link>)}
+                {nav.map((n) => <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">{n.label}</Link>)}
                 <form action={logoutAction}><button className="rounded-lg px-3 py-2 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Log out</button></form>
               </nav>
               <span className="truncate text-sm text-slate-600 sm:hidden dark:text-slate-400">{user.username}</span>
@@ -34,8 +35,8 @@ export function Shell({ children, user }: { children: React.ReactNode; user?: { 
       </header>
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:pb-8">{children}</main>
       {user && (
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden dark:border-slate-800 dark:bg-slate-900">
-          {NAV.map((n) => <Link key={n.href} href={n.href} className="flex min-h-14 items-center justify-center text-sm font-medium">{n.label}</Link>)}
+        <nav aria-label="Main" className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-${nav.length + 1} border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden dark:border-slate-800 dark:bg-slate-900`}>
+          {nav.map((n) => <Link key={n.href} href={n.href} className="flex min-h-14 items-center justify-center text-sm font-medium">{n.label}</Link>)}
           <form action={logoutAction} className="contents"><button className="flex min-h-14 items-center justify-center text-sm font-medium">Log out</button></form>
         </nav>
       )}
