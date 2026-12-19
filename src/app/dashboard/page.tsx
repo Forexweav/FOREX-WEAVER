@@ -33,9 +33,9 @@ export default async function Dashboard() {
         className="relative mb-5 min-h-[620px] overflow-hidden rounded-2xl border border-slate-800 bg-black px-3 py-6 text-white shadow-lg sm:min-h-[700px] sm:px-7 sm:py-8"
         aria-labelledby="welcome-title"
         style={{
-          backgroundImage: "linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.56)), url('/forex-weaver-banner.jpg')",
+          backgroundImage: "linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.36) 54%, #000 73%, #000 100%), url('/forex-weaver-banner.jpg')",
           backgroundSize: "cover",
-          backgroundPosition: "center",
+          backgroundPosition: "center top",
           backgroundRepeat: "no-repeat",
         }}
       >
