@@ -29,15 +29,17 @@ export default async function Dashboard() {
 
   return (
     <Shell user={user}>
-      <section className="mb-5 overflow-hidden rounded-2xl border border-slate-800 bg-black px-3 py-5 text-white shadow-lg sm:px-7 sm:py-7" aria-labelledby="welcome-title">
-        <div className="mx-auto max-w-5xl">
-          <img
-            src="/forex-weaver-banner.jpg"
-            alt="Forex Weaver XAUUSD SMC chart with MSS, liquidity levels, POI zone and bullish long-position illustration"
-            className="mx-auto block h-auto w-full max-w-4xl"
-            width="747"
-            height="625"
-          />
+      <section
+        className="relative mb-5 min-h-[620px] overflow-hidden rounded-2xl border border-slate-800 bg-black px-3 py-6 text-white shadow-lg sm:min-h-[700px] sm:px-7 sm:py-8"
+        aria-labelledby="welcome-title"
+        style={{
+          backgroundImage: "linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.56)), url('/forex-weaver-banner.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      >
+        <div className="relative z-10 mx-auto max-w-5xl">
           <TypewriterWelcome />
         </div>
       </section>
