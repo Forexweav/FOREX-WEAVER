@@ -17,57 +17,82 @@ body { @apply bg-slate-50 text-slate-900 antialiased; overflow-x: hidden; }
 :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 
 
-/* Dark SMC structure animation for the dashboard welcome banner */
-.welcome-chart .welcome-grid { opacity: .62; }
-.welcome-chart .welcome-level { fill: none; stroke-width: 2; stroke-dasharray: 7 5; }
-.welcome-chart .welcome-bos { stroke: #38bdf8; }
-.welcome-chart .welcome-liquidity { stroke: #fbbf24; stroke-width: 2.5; }
-.welcome-chart .welcome-price-path, .welcome-chart .welcome-sweep-path {
-  fill: none; stroke: #a3a3a3; stroke-width: 2.2; stroke-linecap: round;
-  stroke-linejoin: round; stroke-dasharray: 1800; stroke-dashoffset: 1800;
-  animation: welcome-price-draw 17s ease-in-out 1s forwards;
+
+/* Reference-based SMC chart: all annotations reveal in the order they form. */
+.smc-structure-chart { max-height: 390px; overflow: visible; }
+.smc-grid { opacity: .85; }
+.smc-candle { opacity: 0; transform-box: fill-box; transform-origin: center bottom; animation: smc-candle-form .42s ease-out both; }
+.smc-wick { stroke-width: 2; stroke-linecap: round; }
+.smc-body { stroke-width: 1.2; }
+.smc-candle.is-bullish .smc-wick, .smc-candle.is-bullish .smc-body { stroke: #22c55e; fill: #16a34a; }
+.smc-candle.is-bearish .smc-wick, .smc-candle.is-bearish .smc-body { stroke: #ef4444; fill: #dc2626; }
+
+.smc-equal-lows, .smc-sweep, .smc-bos, .smc-poi, .smc-dollar-level, .smc-long-tool {
+  opacity: 0;
 }
-.welcome-chart .welcome-sweep-path { stroke: #fbbf24; stroke-width: 2.8; animation-delay: 12.5s; }
-.welcome-chart .welcome-candle { opacity: 0; stroke-width: 2; transform-box: fill-box; transform-origin: center bottom; animation: welcome-candle-form .7s ease-out forwards; }
-.welcome-chart .welcome-candle.is-bullish { stroke: #22c55e; fill: #16a34a; }
-.welcome-chart .welcome-candle.is-bearish { stroke: #ef4444; fill: #dc2626; }
-.welcome-chart .welcome-chart-labels text, .welcome-chart .welcome-liquidity-marks { opacity: 0; animation: welcome-label-show .7s ease-out forwards; }
-.welcome-chart .label-bos-one { fill: #7dd3fc; animation-delay: 2s !important; }
-.welcome-chart .label-bos-two { fill: #7dd3fc; animation-delay: 5s !important; }
-.welcome-chart .label-poi { fill: #e2e8f0; animation-delay: 7s !important; }
-.welcome-chart .label-liquidity { fill: #fbbf24; animation-delay: 9s !important; }
-.welcome-chart .welcome-liquidity-marks { animation-delay: 9.5s; }
-.welcome-chart .label-sweep { fill: #fbbf24; animation-delay: 12.5s !important; }
-.welcome-chart .label-pullback { fill: #c4b5fd; animation-delay: 13.5s !important; }
-.welcome-chart .label-continuation { fill: #4ade80; animation-delay: 16s !important; }
+.smc-equal-lows { animation: smc-annotation-appear .65s ease-out 2.8s forwards; }
+.smc-equal-lows path { fill: none; stroke: #fbbf24; stroke-width: 1.8; stroke-dasharray: 3 5; }
+.smc-equal-lows circle { fill: #fbbf24; }
+.smc-equal-lows text { fill: #fcd34d; font-size: 12px; font-weight: 700; letter-spacing: .7px; }
+
+.smc-sweep { animation: smc-annotation-appear .6s ease-out 3.55s forwards; }
+.smc-sweep-stem { fill: none; stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 4 4; }
+.smc-sweep circle { fill: #fbbf24; }
+.smc-sweep-ring { fill: none !important; stroke: #fbbf24; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: smc-sweep-pulse 1.7s ease-out 4.1s infinite; }
+.smc-sweep text { fill: #fcd34d; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+
+.smc-bos { animation: smc-annotation-appear .55s ease-out 6.9s forwards; }
+.smc-bos path { fill: none; stroke: #38bdf8; stroke-width: 2.2; stroke-dasharray: 100; stroke-dashoffset: 100; animation: smc-line-draw .7s ease-out 6.9s forwards; }
+.smc-bos .smc-bos-tick { stroke-dasharray: 12; stroke-dashoffset: 12; animation: smc-line-draw .35s ease-out 7.35s forwards; }
+.smc-bos text { fill: #7dd3fc; font-size: 15px; font-weight: 900; letter-spacing: 1px; }
+
+.smc-poi { animation: smc-annotation-appear .7s ease-out 8.8s forwards; }
+.smc-poi text { fill: #f1f5f9; font-size: 18px; font-weight: 800; letter-spacing: 2px; }
+
+.smc-dollar-level { animation: smc-annotation-appear .6s ease-out 10.1s forwards; }
+.smc-dollar-level path { fill: none; stroke: #fbbf24; stroke-width: 1.8; stroke-dasharray: 3 4; }
+.smc-dollar-level text { fill: #fbbf24; font-size: 18px; font-weight: 800; letter-spacing: 1px; }
+
+.smc-long-tool { animation: smc-annotation-appear .85s ease-out 11.4s forwards; }
+.smc-long-tool path { fill: none; stroke: #e2e8f0; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.smc-long-tool text { fill: #f8fafc; font-size: 10px; font-weight: 800; letter-spacing: .7px; }
+.smc-long-tool text:nth-of-type(2) { fill: #4ade80; font-size: 14px; }
+
 .welcome-line { opacity: 0; animation: welcome-rise-in .85s ease-out forwards; }
-.welcome-line-1 { animation-delay: .3s; }
-.welcome-line-2 { animation-delay: .9s; }
-.welcome-line-3 { animation-delay: 1.5s; }
-.welcome-line-4 { animation-delay: 2.1s; }
-.welcome-line-5 { animation-delay: 2.7s; }
-.welcome-line-6 { animation-delay: 3.3s; }
-.welcome-line-7 { animation-delay: 3.9s; }
+.welcome-line-1 { animation-delay: 1s; }
+.welcome-line-2 { animation-delay: 1.5s; }
+.welcome-line-3 { animation-delay: 2s; }
+.welcome-line-4 { animation-delay: 2.5s; }
+.welcome-line-5 { animation-delay: 3s; }
+.welcome-line-6 { animation-delay: 3.5s; }
+.welcome-line-7 { animation-delay: 4s; }
 .welcome-line-8 { animation-delay: 4.5s; }
-.welcome-line-9 { animation-delay: 5.1s; text-shadow: 0 0 18px rgb(74 222 128 / 35%); }
-@keyframes welcome-price-draw { to { stroke-dashoffset: 0; } }
-@keyframes welcome-candle-form {
-  from { opacity: 0; transform: translateY(10px) scaleY(.65); }
+.welcome-line-9 { animation-delay: 5s; text-shadow: 0 0 18px rgb(74 222 128 / 35%); }
+
+@keyframes smc-candle-form {
+  from { opacity: 0; transform: translateY(7px) scaleY(.72); }
   to { opacity: .98; transform: translateY(0) scaleY(1); }
 }
-@keyframes welcome-label-show {
+@keyframes smc-annotation-appear {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes smc-line-draw { to { stroke-dashoffset: 0; } }
+@keyframes smc-sweep-pulse {
+  0% { opacity: .95; transform: scale(.72); }
+  75%, 100% { opacity: 0; transform: scale(1.65); }
+}
 @keyframes welcome-rise-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome-chart .welcome-price-path, .welcome-chart .welcome-sweep-path,
-  .welcome-chart .welcome-candle, .welcome-chart .welcome-chart-labels text,
-  .welcome-chart .welcome-liquidity-marks, .welcome-line {
-    animation: none !important; opacity: 1 !important; transform: none !important;
+  .smc-candle, .smc-equal-lows, .smc-sweep, .smc-bos, .smc-poi,
+  .smc-dollar-level, .smc-long-tool, .welcome-line, .smc-bos path,
+  .smc-bos .smc-bos-tick, .smc-sweep-ring {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
     stroke-dashoffset: 0 !important;
   }
 }
