@@ -76,13 +76,22 @@ export async function updateDeveloperPermissionsAdminAction(_: FormState, f: For
   const permissions = normalizeDeveloperPermissions(requested);
   if (!permissions) return { error: "One or more selected permissions are not supported." };
   const db = getDb();
-  const [target] = await db.select({ id: schema.users.id, role: schema.users.role }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
-  if (!target) return { error: "Account not found." };
-  if (target.role !== "developer") return { error: "Permissions can only be assigned to developer accounts." };
-
-  await db.update(schema.users).set({ permissions, updatedAt: new Date() })
-    .where(and(eq(schema.users.id, userId), eq(schema.users.role, "developer"), ne(schema.users.role, "owner")));
-  await audit(owner.id, "admin.developer.permissions.updated", userId, { permissions });
+  const result = await db.transaction(async (tx) => {
+    const [target] = await tx.select({ id: schema.users.id, role: schema.users.role })
+      .from(schema.users).where(eq(schema.users.id, userId)).limit(1).for("update");
+    if (!target) return "missing" as const;
+    if (target.role !== "developer") return "not_developer" as const;
+    await tx.update(schema.users).set({ permissions, updatedAt: new Date() })
+      .where(and(eq(schema.users.id, userId), eq(schema.users.role, "developer"), ne(schema.users.role, "owner")));
+    const ctx = await clientContext();
+    await tx.insert(schema.auditLogs).values({
+      actorUserId: owner.id, action: "admin.developer.permissions.updated",
+      targetType: "user", targetId: userId, ip: ctx.ip ?? null, metadata: { permissions },
+    });
+    return "updated" as const;
+  });
+  if (result === "missing") return { error: "Account not found." };
+  if (result === "not_developer") return { error: "Permissions can only be assigned to developer accounts." };
   revalidatePath("/admin/users");
   revalidatePath(`/admin/users/${userId}`);
   return { ok: "Developer permission settings saved. Owner-only admin access is unchanged." };
