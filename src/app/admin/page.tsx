@@ -4,6 +4,7 @@ import { ActionForm, Field, TextArea } from "@/components/ActionForm";
 import { createDeveloperInviteAdminAction, publishAnnouncementAdminAction, updateFeedbackAdminAction, updatePlatformSettingAdminAction } from "@/app/admin/actions";
 import { getDb, schema } from "@/db";
 import { Shell } from "@/components/Shell";
+import { DeveloperInviteForm } from "@/components/DeveloperInviteForm";
 import { requireOwner } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
@@ -93,10 +94,7 @@ export default async function AdminDashboard() {
           {developerSlotRows.map((slot) => <article key={slot.slot} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
             <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Developer {slot.slot}</h3><span className={slot.claimedByUserId ? "rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"}>{slot.claimedByUserId ? "Claimed" : slot.inviteExpiresAt && slot.inviteExpiresAt > new Date() ? "Invite active" : "Available"}</span></div>
             {slot.claimedByUserId ? <p className="mt-2 text-sm">{slot.claimedUsername} <span className="text-slate-500">· {slot.claimedEmail}</span></p> : <div className="mt-3">
-              <ActionForm action={createDeveloperInviteAdminAction} submit={slot.inviteExpiresAt && slot.inviteExpiresAt > new Date() ? "Replace invitation link" : "Generate invitation link"}>
-                <input type="hidden" name="slot" value={slot.slot} />
-                <Field label="Invite email (optional)" name="invitedEmail" type="email" required={false} defaultValue={slot.invitedEmail ?? ""} hint="If entered, only this email can claim the slot." />
-              </ActionForm>
+              <DeveloperInviteForm slot={slot.slot} defaultEmail={slot.invitedEmail} />
             </div>}
             {slot.claimedByUserId ? <p className="mt-2 text-xs text-slate-500">Use user management to review this developer's permissions.</p> : slot.inviteExpiresAt ? <p className="mt-2 text-xs text-slate-500">Previous link expires: {dateLabel(slot.inviteExpiresAt)}. Generating a new link invalidates the old one.</p> : <p className="mt-2 text-xs text-slate-500">No active invitation.</p>}
           </article>)}
