@@ -89,7 +89,7 @@ export async function deleteAccount(db: AnyDb, userId: string, password: string)
   const hasPayments = (await db.select({ id: payments.id }).from(payments).where(eq(payments.userId, userId)).limit(1)).length > 0;
 
   await db.transaction(async (tx) => {
-    await tx.update(schema.developerSlots).set({ claimedByUserId: null, email: null }).where(eq(schema.developerSlots.claimedByUserId, userId));
+    await tx.update(schema.developerSlots).set({ claimedByUserId: null, email: null, invitedEmail: null, inviteTokenHash: null, inviteExpiresAt: null }).where(eq(schema.developerSlots.claimedByUserId, userId));
     if (hasPayments) {
       const tag = `deleted-${randomToken(6).toLowerCase()}`;
       await tx.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
