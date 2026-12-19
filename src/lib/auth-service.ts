@@ -1,7 +1,7 @@
 import { and, eq, gt, isNull, or, sql } from "drizzle-orm";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
-import { randomCode, randomToken, safeEqual, sha256Hex } from "./crypto";
+import { randomCode, randomToken, sha256Hex } from "./crypto";
 import { hashPassword, verifyPassword } from "./password";
 import { registerSchema, loginSchema } from "./validation";
 
