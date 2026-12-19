@@ -17,49 +17,52 @@ body { @apply bg-slate-50 text-slate-900 antialiased; overflow-x: hidden; }
 :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 
 
-/* Lightweight animated market welcome banner */
-.welcome-chart path {
-  stroke-dasharray: 1100;
-  stroke-dashoffset: 1100;
-  animation: welcome-chart-draw 7s ease-in-out infinite alternate;
+/* Progressive SMC bullish setup animation for the dashboard welcome banner */
+.welcome-chart .welcome-grid { opacity: .55; }
+.welcome-chart .welcome-level { fill: none; stroke-width: 1.5; stroke-dasharray: 5 5; }
+.welcome-chart .welcome-liquidity { stroke: #f59e0b; }
+.welcome-chart .welcome-bos { stroke: #34d399; }
+.welcome-chart .welcome-price-path {
+  fill: none; stroke: #6ee7b7; stroke-width: 2.2; stroke-linecap: round;
+  stroke-linejoin: round; stroke-dasharray: 1100; stroke-dashoffset: 1100;
+  animation: welcome-price-draw 13s ease-in-out 1.2s forwards;
 }
-.welcome-chart g {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: welcome-candle-pulse 3.8s ease-in-out infinite;
+.welcome-chart .welcome-candle { opacity: 0; stroke-width: 2; animation: welcome-candle-form .55s ease-out forwards; }
+.welcome-chart .welcome-candle.is-bullish { stroke: #34d399; fill: #10b981; }
+.welcome-chart .welcome-candle.is-bearish { stroke: #fb7185; fill: #f43f5e; }
+.welcome-chart .welcome-chart-labels text { opacity: 0; animation: welcome-label-show .7s ease-out forwards; }
+.welcome-chart .label-liquidity { fill: #fbbf24; animation-delay: 1.1s !important; }
+.welcome-chart .label-bos { fill: #6ee7b7; animation-delay: 4.4s !important; }
+.welcome-chart .label-ob { fill: #7dd3fc; animation-delay: 7.3s !important; }
+.welcome-chart .label-pullback { fill: #c4b5fd; animation-delay: 8.7s !important; }
+.welcome-chart .label-continuation { fill: #6ee7b7; animation-delay: 11.1s !important; }
+.welcome-line { opacity: 0; animation: welcome-rise-in .85s ease-out forwards; }
+.welcome-line-1 { animation-delay: .3s; }
+.welcome-line-2 { animation-delay: .9s; }
+.welcome-line-3 { animation-delay: 1.5s; }
+.welcome-line-4 { animation-delay: 2.1s; }
+.welcome-line-5 { animation-delay: 2.7s; }
+.welcome-line-6 { animation-delay: 3.3s; }
+.welcome-line-7 { animation-delay: 3.9s; }
+.welcome-line-8 { animation-delay: 4.5s; }
+.welcome-line-9 { animation-delay: 5.1s; text-shadow: 0 0 18px rgb(125 211 252 / 35%); }
+@keyframes welcome-price-draw { to { stroke-dashoffset: 0; } }
+@keyframes welcome-candle-form {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: .95; transform: translateY(0); }
 }
-.welcome-chart g:nth-of-type(3n) { animation-delay: -1.2s; }
-.welcome-chart g:nth-of-type(3n + 1) { animation-delay: -2.4s; }
-.welcome-line {
-  opacity: 0;
-  animation: welcome-rise-in .75s ease-out forwards;
-}
-.welcome-line-1 { animation-delay: .1s; }
-.welcome-line-2 { animation-delay: .35s; }
-.welcome-line-3 { animation-delay: .6s; }
-.welcome-line-4 { animation-delay: .85s; }
-.welcome-line-5 { animation-delay: 1.1s; }
-.welcome-line-6 { animation-delay: 1.35s; }
-.welcome-line-7 { animation-delay: 1.6s; }
-.welcome-line-8 { animation-delay: 1.85s; }
-.welcome-line-9 { animation-delay: 2.1s; text-shadow: 0 0 18px rgb(125 211 252 / 35%); }
-@keyframes welcome-chart-draw {
-  from { stroke-dashoffset: 1100; }
-  to { stroke-dashoffset: 0; }
-}
-@keyframes welcome-candle-pulse {
-  0%, 100% { opacity: .62; }
-  50% { opacity: 1; }
+@keyframes welcome-label-show {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes welcome-rise-in {
-  from { opacity: 0; transform: translateY(9px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome-chart path, .welcome-chart g, .welcome-line {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
+  .welcome-chart .welcome-price-path, .welcome-chart .welcome-candle,
+  .welcome-chart .welcome-chart-labels text, .welcome-line {
+    animation: none !important; opacity: 1 !important; transform: none !important;
     stroke-dashoffset: 0 !important;
   }
 }
