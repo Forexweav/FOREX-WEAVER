@@ -38,6 +38,7 @@ jobs:
           npm pkg set dependencies.next=15.5.31
           npm pkg set dependencies.nodemailer=10.6.7
           npm pkg set devDependencies.vitest=5.1.2
+          npm pkg set devDependencies.postcss=8.5.35
           npm pkg set overrides.esbuild=0.28.2
           npm pkg set overrides.postcss=8.5.35
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
