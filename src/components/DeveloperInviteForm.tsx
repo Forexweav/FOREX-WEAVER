@@ -5,7 +5,8 @@ import { createDeveloperInviteAdminAction } from "@/app/admin/actions";
 
 export function DeveloperInviteForm({ slot, defaultEmail }: { slot: number; defaultEmail?: string | null }) {
   const [state, action, pending] = useActionState(createDeveloperInviteAdminAction, null);
-  const link = state?.ok?.match(/https?:\\/\\/[^\\s]+/)?.[0];
+  const linkStart = state?.ok?.indexOf("https://") ?? -1;
+  const link = linkStart >= 0 ? state?.ok?.slice(linkStart).split(" ")[0] : undefined;
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="slot" value={slot} />
