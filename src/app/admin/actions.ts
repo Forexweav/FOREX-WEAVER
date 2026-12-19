@@ -87,7 +87,7 @@ export async function createDeveloperInviteAdminAction(_: FormState, f: FormData
   const slot = Number(str(f, "slot"));
   const invitedEmail = str(f, "invitedEmail").toLowerCase();
   if (!Number.isInteger(slot) || slot < 1 || slot > 5) return { error: "Choose a valid developer slot." };
-  if (invitedEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(invitedEmail)) return { error: "Enter a valid email address." };
+  if (invitedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invitedEmail)) return { error: "Enter a valid email address." };
   const db = getDb();
   const [current] = await db.select({ slot: schema.developerSlots.slot, claimedByUserId: schema.developerSlots.claimedByUserId })
     .from(schema.developerSlots).where(eq(schema.developerSlots.slot, slot)).limit(1);
