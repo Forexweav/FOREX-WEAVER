@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { Shell } from "@/components/Shell";
 import { requireUser } from "@/lib/guard";
@@ -18,7 +19,7 @@ async function submitFeedback(formData: FormData) {
   }
   await getDb().insert(schema.feedback).values({
     userId: user.id,
-    category: category as typeof schema.feedback.$inferInsert.category,
+    category: category as "general" | "feature_suggestion" | "bug_report" | "trading_problem" | "payment_problem" | "performance_complaint",
     rating,
     body,
   });
@@ -36,7 +37,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
     status: schema.feedback.status,
     adminResponse: schema.feedback.adminResponse,
     createdAt: schema.feedback.createdAt,
-  }).from(schema.feedback).where((await import("drizzle-orm")).eq(schema.feedback.userId, user.id)).orderBy((await import("drizzle-orm")).desc(schema.feedback.createdAt)).limit(20);
+  }).from(schema.feedback).where(eq(schema.feedback.userId, user.id)).orderBy(desc(schema.feedback.createdAt)).limit(20);
   return (
     <Shell user={user}>
       <h1 className="mb-2 text-2xl font-bold">Feedback</h1>
