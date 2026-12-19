@@ -36,6 +36,13 @@
       "when": 1797138262340,
       "tag": "0004_permanent_free_demo_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797138262341,
+      "tag": "0005_permanent_free_demo_default",
+      "breakpoints": true
     }
   ]
 }
