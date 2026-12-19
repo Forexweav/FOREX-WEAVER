@@ -15,15 +15,15 @@ const reg = (n: string, extra: Record<string, unknown> = {}) =>
   registerUser(db, { username: `user_${n}`, email: `u${n}@example.com`, password: goodPassword, ...extra }, { ip: `10.0.0.${n}` });
 
 describe("registration", () => {
-  it("creates a subscriber with a 7-day trial, demo mode and original loss defaults", async () => {
+  it("creates a subscriber with permanent free DEMO access and original loss defaults", async () => {
     const { user } = await reg("1");
     expect(user.role).toBe("subscriber");
     expect(user.accountId).toMatch(/^FW-[A-Z2-9]{8}$/);
     expect(user.passwordHash).toMatch(/^\$argon2id\$/);
     const [sub] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.userId, user.id));
-    expect(sub.status).toBe("trial");
-    const days = (sub.trialEndsAt!.getTime() - sub.trialStartsAt!.getTime()) / 86_400_000;
-    expect(Math.round(days)).toBe(7);
+    expect(sub.status).toBe("permanent");
+    expect(sub.trialStartsAt).toBeNull();
+    expect(sub.trialEndsAt).toBeNull();
     const [risk] = await db.select().from(schema.accountRiskSettings).where(eq(schema.accountRiskSettings.userId, user.id));
     expect(risk.activeMode).toBe("demo");
     expect(risk.combinedDailyLossMinor).toBe(1500);

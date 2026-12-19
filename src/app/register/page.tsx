@@ -11,7 +11,7 @@ export default async function Register({ searchParams }: { searchParams: Promise
     <Shell>
       <div className="mx-auto max-w-md">
         <h1 className="mb-1 text-2xl font-bold">Create your account</h1>
-        <p className="mb-4 text-slate-700 dark:text-slate-300">7-day free trial. No payment needed to start.</p>
+        <p className="mb-4 text-slate-700 dark:text-slate-300">Free DEMO access for everyone. No payment required.</p>
         <div className="card">
           <ActionForm action={registerAction} submit="Create account">
             <Field label="Username" name="username" autoComplete="username" maxLength={32} hint="3–32 letters, numbers, dot, dash or underscore" />

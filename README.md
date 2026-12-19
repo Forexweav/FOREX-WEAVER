@@ -24,7 +24,7 @@ Nothing in this repository trades, takes payments or touches a broker yet.
 - Email verification and password recovery (single-use, expiring tokens; reset signs out all sessions)
 - Rate limiting on login, sign-up and reset (stored in Postgres, shared across instances)
 - Private developer registration link with invite code + email allowlist, hard cap of five accounts including the owner (race-safe)
-- 7-day free trial for public sign-ups; permanent free access for developer accounts
+- Permanent free DEMO access for every account; LIVE access and pricing are not enabled or decided
 - Profile (display name, bio, country, avatar with magic-byte image validation)
 - Change password, account data export (JSON), account deletion (anonymises accounts that have payment records)
 - Defaults for every new user: DEMO mode, engines disabled, daily loss limits **Swing $10 / Scalping $5 / Combined $15**
@@ -53,7 +53,7 @@ Developer registration link: `/register/developer?invite=<DEVELOPER_INVITE_CODE>
 npm test
 ```
 
-24 automated tests run against an in-process Postgres (PGlite) using the real migrations. They cover registration, trial and defaults, referrals and abuse flags, developer cap, login, rate limiting, suspended accounts, session expiry, email verification, password reset, uploads, export, deletion and credential encryption.
+24 automated tests run against an in-process Postgres (PGlite) using the real migrations. They cover registration, permanent free DEMO access and defaults, referrals and abuse flags, developer cap, login, rate limiting, suspended accounts, session expiry, email verification, password reset, uploads, export, deletion and credential encryption.
 
 ## Documentation
 

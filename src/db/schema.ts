@@ -184,7 +184,7 @@ export const subscriptions = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    status: subscriptionStatusEnum("status").notNull().default("trial"),
+    status: subscriptionStatusEnum("status").notNull().default("permanent"),
     trialStartsAt: timestamp("trial_starts_at", { withTimezone: true }),
     trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
     currentPeriodStart: timestamp("current_period_start", { withTimezone: true }),

@@ -10,7 +10,6 @@ export type AnyDb = PgDatabase<any, typeof schema>;
 
 const { users, profiles, sessions, emailTokens, subscriptions, engineSettings, accountRiskSettings, referrals, rateLimits, developerSlots, auditLogs } = schema;
 
-export const TRIAL_DAYS = 7;
 export const SESSION_DAYS = 30;
 export const MAX_DEVELOPER_ACCOUNTS = 5; // including the owner
 
@@ -96,8 +95,6 @@ export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterCo
   }
 
   const passwordHash = await hashPassword(input.password);
-  const now = new Date();
-
   return db.transaction(async (tx) => {
     const clash = await tx
       .select({ id: users.id })
@@ -147,12 +144,8 @@ export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterCo
 
     await tx.insert(profiles).values({ userId: user.id, displayName: input.username });
 
-    // Subscribers start a 7-day free trial. Developer/owner accounts are permanent and free.
-    await tx.insert(subscriptions).values(
-      isDeveloperRoute
-        ? { userId: user.id, status: "permanent" }
-        : { userId: user.id, status: "trial", trialStartsAt: now, trialEndsAt: addDays(now, TRIAL_DAYS) },
-    );
+    // DEMO access is permanently free for every account. LIVE access remains separately locked.
+    await tx.insert(subscriptions).values({ userId: user.id, status: "permanent" });
 
     // Trading defaults: DEMO mode, engines disabled, original daily loss limits.
     await tx.insert(accountRiskSettings).values({ userId: user.id, combinedDailyLossMinor: DEFAULT_LOSS_LIMITS_MINOR.combined });

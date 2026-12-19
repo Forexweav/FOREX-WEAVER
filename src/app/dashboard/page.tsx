@@ -20,12 +20,7 @@ export default async function Dashboard() {
   const engines = await db.select().from(schema.engineSettings).where(eq(schema.engineSettings.userId, user.id));
   const e = Object.fromEntries(engines.map((x) => [x.engine, x]));
 
-  let subText = "No subscription";
-  if (sub?.status === "permanent") subText = "Permanent developer access";
-  else if (sub?.status === "trial" && sub.trialEndsAt) {
-    const days = Math.ceil((sub.trialEndsAt.getTime() - Date.now()) / 86_400_000);
-    subText = days > 0 ? `Free trial — ${days} day${days === 1 ? "" : "s"} left` : "Free trial ended";
-  } else if (sub) subText = sub.status === "active" ? "Active" : "Expired";
+  const subText = sub?.status === "permanent" ? "Free DEMO access" : "Access status unavailable";
 
   return (
     <Shell user={user}>

@@ -20,7 +20,7 @@ export function tradingEntitlement(sub: SubscriptionFacts | null | undefined, no
   if (!sub) return { ...keep, canOpenNewEntries: false, reason: "No subscription" };
   switch (sub.status) {
     case "permanent":
-      return { ...keep, canOpenNewEntries: true, reason: "Permanent developer access" };
+      return { ...keep, canOpenNewEntries: true, reason: "Free DEMO access" };
     case "trial":
       return sub.trialEndsAt && sub.trialEndsAt > now
         ? { ...keep, canOpenNewEntries: true, reason: "Free trial active" }
