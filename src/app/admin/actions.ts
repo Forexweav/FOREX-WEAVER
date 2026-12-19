@@ -4,6 +4,8 @@ import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireOwner } from "@/lib/guard";
 import { clientContext } from "@/lib/session";
+import { randomToken, sha256Hex } from "@/lib/crypto";
+import { appUrl } from "@/lib/email";
 import type { FormState } from "@/app/actions";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -76,4 +78,30 @@ export async function updatePlatformSettingAdminAction(_: FormState, f: FormData
   revalidatePath("/admin");
   revalidatePath("/");
   return { ok: "Platform setting saved." };
+}
+
+
+/** Creates or rotates a single slot-bound invitation. The raw token is shown once only. */
+export async function createDeveloperInviteAdminAction(_: FormState, f: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  const slot = Number(str(f, "slot"));
+  const invitedEmail = str(f, "invitedEmail").toLowerCase();
+  if (!Number.isInteger(slot) || slot < 1 || slot > 5) return { error: "Choose a valid developer slot." };
+  if (invitedEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(invitedEmail)) return { error: "Enter a valid email address." };
+  const db = getDb();
+  const [current] = await db.select({ slot: schema.developerSlots.slot, claimedByUserId: schema.developerSlots.claimedByUserId })
+    .from(schema.developerSlots).where(eq(schema.developerSlots.slot, slot)).limit(1);
+  if (!current) return { error: "Developer slot not found." };
+  if (current.claimedByUserId) return { error: "This slot is already claimed. Revoke its developer account first if it should be reused." };
+  const token = randomToken(32);
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  await db.update(schema.developerSlots).set({
+    invitedEmail: invitedEmail || null,
+    inviteTokenHash: sha256Hex(token),
+    inviteExpiresAt: expiresAt,
+  }).where(eq(schema.developerSlots.slot, slot));
+  await audit(owner.id, "admin.developer_invite.created", "developer_slot", String(slot), { emailBound: Boolean(invitedEmail), expiresAt: expiresAt.toISOString() });
+  revalidatePath("/admin");
+  const link = `${appUrl()}/register/developer?invite=${token}`;
+  return { ok: `Developer ${slot} invitation (expires in 7 days): ${link}` };
 }
