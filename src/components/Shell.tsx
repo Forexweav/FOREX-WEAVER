@@ -17,7 +17,8 @@ const NAV = [
 
 export function Shell({ children, user }: { children: React.ReactNode; user?: { username: string; accountId: string; role?: string } | null }) {
   const isOwner = user?.role === "owner";
-  const nav = isOwner ? [...NAV, { href: "/admin", label: "Admin" }] : NAV;
+  const isDeveloper = user?.role === "developer";
+  const nav = isOwner ? [...NAV, { href: "/admin", label: "Admin" }] : isDeveloper ? [...NAV, { href: "/developer", label: "Developer" }] : NAV;
   return (
     <div className="flex min-h-dvh flex-col">
       <ServiceWorker />
