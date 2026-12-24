@@ -36,7 +36,7 @@ The database migration is additive; existing password hashes, users, sessions, r
 
 The feature branch now includes the first Google OAuth slice:
 
-- `/api/auth/google/start` begins the Google authorization-code flow with a random, HttpOnly, short-lived state cookie.
+- `/api/auth/google/start` begins the Google authorization-code flow with a random, HttpOnly, short-lived state cookie and S256 PKCE verifier.
 - `/api/auth/google/callback` exchanges the code server-side and retrieves the verified Google profile from Google's UserInfo endpoint over TLS.
 - Existing users can connect Google only while already signed in from Account settings.
 - A Google identity can belong to only one Forex Weaver account. Matching email addresses are never silently linked.
