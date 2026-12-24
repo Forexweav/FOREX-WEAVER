@@ -43,3 +43,15 @@ export async function clientContext() {
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || undefined;
   return { ip, userAgent: h.get("user-agent") ?? undefined };
 }
+
+export async function hasPasskeyReauth(userId: string) {
+  const secret = process.env.AUTH_REAUTH_SECRET ?? "";
+  if (secret.length < 32) return false;
+  const value = (await cookies()).get("fw_passkey_reauth")?.value ?? "";
+  const [storedUserId, expiresRaw, signature] = value.split(".");
+  const expires = Number(expiresRaw);
+  if (storedUserId !== userId || !Number.isSafeInteger(expires) || expires <= Date.now() || expires > Date.now() + 5 * 60_000 || !signature) return false;
+  const payload = `${storedUserId}.${expiresRaw}`;
+  const expected = createHmac("sha256", secret).update(payload).digest("base64url");
+  return safeEqual(signature, expected);
+}
