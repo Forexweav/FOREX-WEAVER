@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/guard";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 import { getDb } from "@/db";
 import { authAccounts } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { hasGoogleLinkReauth } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export const metadata = { title: "Settings" };
 export default async function Settings({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const user = await requireUser();
   const sp = await searchParams;
-  const [googleAccount] = await getDb().select({ email: authAccounts.emailAtLink }).from(authAccounts).where(eq(authAccounts.userId, user.id)).limit(1);
+  const [googleAccount] = await getDb().select({ email: authAccounts.emailAtLink }).from(authAccounts).where(and(eq(authAccounts.userId, user.id), eq(authAccounts.provider, "google"))).limit(1);
   const googleLinkReauthenticated = await hasGoogleLinkReauth(user.id);
   const googleMessages: Record<string, string> = {
     linked: "Google account connected successfully.",
