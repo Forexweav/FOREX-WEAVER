@@ -6,7 +6,7 @@ export function webAuthnConfig() {
   const rpName = process.env.WEBAUTHN_RP_NAME?.trim() || "Forex Weaver";
   if (!rpId || !origin || origin.endsWith("/")) throw new Error("WebAuthn RP configuration is invalid");
   const parsed = new URL(origin);
-  if (parsed.hostname !== rpId && parsed.hostname !== "localhost") {
+  if (parsed.hostname === "localhost" ? rpId !== "localhost" : parsed.hostname !== rpId) {
     throw new Error("WEBAUTHN_ORIGIN host must match WEBAUTHN_RP_ID");
   }
   if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") {
