@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { ActionForm, Field } from "@/components/ActionForm";
-import { changePasswordAction, deleteAccountAction, reauthenticateGoogleLinkAction } from "@/app/actions";
+import { changePasswordAction, deleteAccountAction, reauthenticateGoogleLinkAction, reauthenticatePasskeyAction } from "@/app/actions";
 import { requireUser } from "@/lib/guard";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 import { getDb } from "@/db";
 import { authAccounts } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
-import { hasGoogleLinkReauth } from "@/lib/session";
+import { hasGoogleLinkReauth, hasPasskeyReauth } from "@/lib/session";
+import { PasskeyManager } from "@/components/PasskeyManager";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
@@ -17,6 +18,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const [googleAccount] = await getDb().select({ email: authAccounts.emailAtLink }).from(authAccounts).where(and(eq(authAccounts.userId, user.id), eq(authAccounts.provider, "google"))).limit(1);
   const googleLinkReauthenticated = await hasGoogleLinkReauth(user.id);
+  const passkeyReauthenticated = await hasPasskeyReauth(user.id);
   const googleMessages: Record<string, string> = {
     linked: "Google account connected successfully.",
     already_linked: "That Google account is already connected to another Forex Weaver account.",
