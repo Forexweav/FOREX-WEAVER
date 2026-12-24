@@ -1,57 +1,52 @@
 # Google sign-in and passkeys
 
-This feature adds provider identity links and WebAuthn passkey credential storage to the existing PostgreSQL database. It does not store biometric data: fingerprint/face/PIN verification remains on the user's device and the server stores only the public-key credential.
+This feature branch adds Google identity linking and device passkey authentication to Forex Weaver. Passkeys use the WebAuthn standard through `@simplewebauthn/server` and `@simplewebauthn/browser` (13.3.3). The server stores public-key credential material, never fingerprint images or biometric templates.
 
 ## Configuration
 
 Set these server-only environment variables in the deployment environment:
 
-- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: OAuth client credentials from a Google Cloud OAuth client configured for the exact callback URL `{APP_URL}/api/auth/google/callback`.
-- `WEBAUTHN_RP_ID`: the app's hostname only (no scheme or path).
+- `APP_URL`: canonical application origin.
+- `AUTH_REAUTH_SECRET`: a fresh random secret of at least 32 characters (for example, `openssl rand -hex 32`).
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: Google OAuth client credentials. Register the exact callback `{APP_URL}/api/auth/google/callback`.
+- `WEBAUTHN_RP_ID`: hostname only, without scheme or path (for example, `app.example.com`).
 - `WEBAUTHN_RP_NAME`: user-visible relying-party name.
-- `WEBAUTHN_ORIGIN`: exact HTTPS origin of the deployed app (HTTP is suitable only for localhost development).
+- `WEBAUTHN_ORIGIN`: exact origin, including scheme and port if any (for example, `https://app.example.com`). HTTP is allowed only for localhost development.
 
-Never expose the Google client secret in client-side code or commit real credentials.
+The RP ID must match the deployed host. WebAuthn requires HTTPS outside localhost. Never expose OAuth secrets to the browser or commit real credentials.
 
-## Account linking safety
+## Google account linking
 
-The current implementation uses the server-side OAuth authorization-code flow, state validation, S256 PKCE, and Google UserInfo over the returned access token; it requires Google to report a verified email. Do not silently attach a Google identity to an existing account solely because an email string matches. Linking requires an active Forex Weaver session plus a fresh password check (five-minute, user-bound, HMAC-signed proof). If a Google email matches an existing account, require the user to sign in to that account first, then explicitly link Google from account settings.
+The OAuth authorization-code flow validates state and S256 PKCE, exchanges the code server-side, and obtains the profile from Google's UserInfo endpoint over TLS. Google must report a verified email. Linking requires an active Forex Weaver session plus a fresh password check (five-minute, user-bound, HMAC-signed proof). Matching email addresses are never silently linked. An unlinked Google identity cannot sign in until the user signs in with their existing password and explicitly connects Google from settings. Google-only account creation is not enabled.
 
-## Passkeys
+## Passkey registration and login
 
-Use WebAuthn registration and authentication challenges with short expiry, single-use challenge consumption, origin/RP-ID verification, user verification required, and signature-counter / credential checks. The server must never receive or store fingerprint images/templates. On Android, the platform authenticator may use fingerprint, face, or device PIN depending on device configuration.
+- Account settings require a fresh password verification before adding or removing passkeys.
+- Registration and authentication use random 256-bit challenges. Only SHA-256 hashes are stored in PostgreSQL; challenges expire after five minutes and are bound to a purpose and user.
+- SimpleWebAuthn verifies the response, exact origin, RP ID, and user verification. The challenge is atomically consumed only after cryptographic verification succeeds, preventing successful replay.
+- Credentials are unique, stored against the user's account, and include public key, counter, transport hints, device type, and backup state.
+- Authentication is rate-limited by account and, when available, client IP. Passkey removal is restricted to the signed-in account and requires fresh password verification.
+- Password login remains available as a recovery route.
 
-## Rollout
+On Android, the authenticator may ask for fingerprint, face recognition, or the device PIN, depending on the device and browser configuration. The operating system or password manager performs this check locally; Forex Weaver never receives biometric data.
 
-1. Apply the additive `0002_google_accounts_passkeys.sql` migration in a controlled environment.
-2. Configure `APP_URL`, `AUTH_REAUTH_SECRET`, Google OAuth credentials, and the exact callback URL.
-3. Complete and test WebAuthn challenge flows and passkey device management.
-4. Add safe passkey recovery and removal flows.
-5. Run build, automated security/regression tests, and Android Chrome tests before enabling in production.
+## Database changes
 
-The database migration is additive; existing password hashes, users, sessions, roles and trading settings are not changed.
+The changes are additive:
+1. `0002_google_accounts_passkeys.sql` creates provider identity links and passkey credential storage.
+2. `0003_webauthn_challenges.sql` creates one-time WebAuthn challenge storage.
 
+Neither migration changes existing password hashes, users, sessions, roles, trading settings, or trading data. Do not run these migrations against production until the branch has passed review and the owner explicitly approves rollout.
 
-## Current implementation checkpoint
+## Verification and rollout status
 
-The feature branch now includes the first Google OAuth slice:
+The feature branch includes Google OAuth routes, passkey registration and authentication routes, passkey management and login UI, and a branch-only GitHub Actions workflow intended to run the existing tests and production build. The workflow's result must be checked before treating the implementation as validated.
 
-- `/api/auth/google/start` begins the Google authorization-code flow with a random, HttpOnly, short-lived state cookie and S256 PKCE verifier.
-- `/api/auth/google/callback` exchanges the code server-side and retrieves the verified Google profile from Google's UserInfo endpoint over TLS.
-- Existing users can connect Google only while already signed in from Account settings.
-- A Google identity can belong to only one Forex Weaver account. Matching email addresses are never silently linked.
-- Google sign-in creates the normal Forex Weaver session only for an identity already linked to that user.
-- If an identity is not linked, the user is directed to sign in with their existing password and connect it explicitly. New Google-only account creation is not enabled in this first slice.
+Still required before production use:
+- Confirm the CI run passes and resolve all type, build, and test failures.
+- Exercise registration, login, replay rejection, expiry, duplicate credentials, and removal in a real PostgreSQL test environment.
+- Test on Android Chrome and at least one desktop platform authenticator.
+- Configure the real Google OAuth and WebAuthn environment values in the deployment provider.
+- Obtain explicit approval before running either migration or deploying.
 
-Configure `APP_URL` to the canonical HTTPS application origin, set `AUTH_REAUTH_SECRET` to a fresh random secret (for example, `openssl rand -hex 32`), and register the exact redirect URI `{APP_URL}/api/auth/google/callback` in Google Cloud Console. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the hosting provider's secret environment settings; never commit real values.
-
-Passkey registration and assertion verification are not enabled yet. The database table is only the storage foundation; it must not be presented as fingerprint login until server-side WebAuthn challenge verification, origin/RP checks, replay protection, credential counter handling, and device-management tests are implemented. No biometric data is sent to or stored by Forex Weaver; the device authenticator performs the biometric check locally.
-
-This branch has not been deployed and its migration has not been run against production. Complete dependency-lockfile updates and automated build/security tests before release.
-
-
-## One-time WebAuthn challenge storage
-
-The additive `webauthn_challenges` table stores only a SHA-256 hash of each random challenge, its purpose, optional user binding, expiry, and consumption timestamp. Verification must atomically consume an unexpired, unused challenge before accepting a WebAuthn response. The raw challenge is never persisted. Challenges are short-lived and should be periodically pruned after expiry. The migration is additive and does not change existing account or trading data.
-
-The server helper in `src/lib/webauthn-challenges.ts` generates 256-bit random challenges, stores only their SHA-256 hashes, binds them to a purpose and (when applicable) a user, and consumes them with one atomic conditional update. Registration and authentication endpoints must call `consumeWebAuthnChallenge()` only after cryptographic response verification has succeeded, and must reject the response if consumption returns `false`. This ensures failed verification does not burn a legitimate challenge while still preventing replay after a successful verification.
+No production migration, deployment, or merge to `main` has been performed.
