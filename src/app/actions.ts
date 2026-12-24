@@ -98,6 +98,26 @@ export async function reauthenticateGoogleLinkAction(_: FormState, f: FormData):
   return { ok: "Password verified. You can now connect Google for the next five minutes." };
 }
 
+export async function reauthenticatePasskeyAction(_: FormState, f: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const secret = process.env.AUTH_REAUTH_SECRET ?? "";
+  if (secret.length < 32) return { error: "Account security is not configured yet. Please contact support." };
+  if (!(await verifyPassword(user.passwordHash, str(f, "password")))) return { error: "Password is incorrect." };
+  const expires = Date.now() + 5 * 60_000;
+  const payload = `${user.id}.${expires}`;
+  const signature = createHmac("sha256", secret).update(payload).digest("base64url");
+  (await cookies()).set("fw_passkey_reauth", `${payload}.${signature}`, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 5 * 60,
+  });
+  revalidatePath("/settings");
+  return { ok: "Password verified. You can add a passkey for the next five minutes." };
+}
+
 export async function logoutAction() {
   await destroySession(getDb(), await getSessionToken());
   await clearSessionCookie();
