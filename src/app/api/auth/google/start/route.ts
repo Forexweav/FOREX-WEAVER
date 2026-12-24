@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { randomToken } from "@/lib/crypto";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, hasGoogleLinkReauth } from "@/lib/session";
 import { appUrl } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -14,8 +14,10 @@ export async function GET(request: NextRequest) {
   }
 
   const intent = request.nextUrl.searchParams.get("intent") === "link" ? "link" : "login";
-  if (intent === "link" && !(await getCurrentUser())) {
-    return NextResponse.redirect(new URL("/login?google=sign_in_first", request.url));
+  if (intent === "link") {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.redirect(new URL("/login?google=sign_in_first", request.url));
+    if (!(await hasGoogleLinkReauth(user.id))) return NextResponse.redirect(new URL("/settings?google=reauth_required", request.url));
   }
 
   const state = randomToken(32);
