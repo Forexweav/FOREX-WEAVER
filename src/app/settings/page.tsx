@@ -42,6 +42,17 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           {googleAccount ? <p className="mb-3 text-sm text-green-700 dark:text-green-300">Connected: {googleAccount.email ?? "Google account"}</p> : googleLinkReauthenticated ? <GoogleAuthButton intent="link" /> : <ActionForm action={reauthenticateGoogleLinkAction} submit="Verify password to connect Google"><Field label="Current password" name="password" type="password" autoComplete="current-password" /></ActionForm>}
         </section>
         <section className="card">
+          <h2 className="mb-3 text-lg font-semibold">Fingerprint and passkey sign-in</h2>
+          <PasskeyManager enabled={passkeyReauthenticated} />
+          {!passkeyReauthenticated && (
+            <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700">
+              <ActionForm action={reauthenticatePasskeyAction} submit="Verify password to manage passkeys">
+                <Field label="Current password" name="password" type="password" autoComplete="current-password" />
+              </ActionForm>
+            </div>
+          )}
+        </section>
+        <section className="card">
           <h2 className="mb-3 text-lg font-semibold">Change password</h2>
           <ActionForm action={changePasswordAction} submit="Change password">
             <Field label="Current password" name="current" type="password" autoComplete="current-password" />
