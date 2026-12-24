@@ -23,8 +23,9 @@ export async function GET(request: NextRequest) {
   const state = request.nextUrl.searchParams.get("state") ?? "";
   const expectedState = request.cookies.get("fw_google_state")?.value ?? "";
   const intent = request.cookies.get("fw_google_intent")?.value;
+  const codeVerifier = request.cookies.get("fw_google_verifier")?.value;
   const code = request.nextUrl.searchParams.get("code");
-  if (!state || !expectedState || !safeEqual(state, expectedState) || !code) {
+  if (!state || !expectedState || !safeEqual(state, expectedState) || !code || !codeVerifier) {
     return back(request, "/login?google=invalid_request");
   }
 
@@ -43,6 +44,7 @@ export async function GET(request: NextRequest) {
         client_secret: clientSecret,
         redirect_uri: redirectUri,
         grant_type: "authorization_code",
+        code_verifier: codeVerifier,
       }),
       cache: "no-store",
     });
@@ -83,6 +85,8 @@ export async function GET(request: NextRequest) {
       const response = back(request, "/settings?google=linked");
       response.cookies.set("fw_google_state", "", { path: "/api/auth/google", maxAge: 0 });
       response.cookies.set("fw_google_intent", "", { path: "/api/auth/google", maxAge: 0 });
+    response.cookies.set("fw_google_verifier", "", { path: "/api/auth/google", maxAge: 0 });
+      response.cookies.set("fw_google_verifier", "", { path: "/api/auth/google", maxAge: 0 });
       return response;
     }
 
