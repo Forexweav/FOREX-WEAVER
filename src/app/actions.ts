@@ -1,5 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { createHmac } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import {
@@ -10,6 +12,7 @@ import { appUrl, sendEmail } from "@/lib/email";
 import { clearSessionCookie, clientContext, getCurrentUser, getSessionToken, setSessionCookie } from "@/lib/session";
 import { saveImage, UploadError } from "@/lib/uploads";
 import { createSession } from "@/lib/auth-service";
+import { verifyPassword } from "@/lib/password";
 
 export type FormState = { error?: string; ok?: string; fieldErrors?: Record<string, string[] | undefined>; values?: Record<string, string> } | null;
 
@@ -73,6 +76,26 @@ export async function loginAction(_: FormState, f: FormData): Promise<FormState>
     return fail(e, f);
   }
   redirect("/dashboard");
+}
+
+export async function reauthenticateGoogleLinkAction(_: FormState, f: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  const secret = process.env.AUTH_REAUTH_SECRET ?? "";
+  if (secret.length < 32) return { error: "Account security is not configured yet. Please contact support." };
+  if (!(await verifyPassword(user.passwordHash, str(f, "password")))) return { error: "Password is incorrect." };
+  const expires = Date.now() + 5 * 60_000;
+  const payload = `${user.id}.${expires}`;
+  const signature = createHmac("sha256", secret).update(payload).digest("base64url");
+  (await cookies()).set("fw_google_reauth", `${payload}.${signature}`, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth/google",
+    maxAge: 5 * 60,
+  });
+  revalidatePath("/settings");
+  return { ok: "Password verified. You can now connect Google for the next five minutes." };
 }
 
 export async function logoutAction() {
