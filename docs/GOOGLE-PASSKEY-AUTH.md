@@ -1,6 +1,6 @@
 # Google sign-in and passkeys
 
-This feature branch adds Google identity linking and device passkey authentication to Forex Weaver. Passkeys use the WebAuthn standard through `@simplewebauthn/server` and `@simplewebauthn/browser` (13.3.3). The server stores public-key credential material, never fingerprint images or biometric templates.
+This feature branch adds Google identity linking and device passkey authentication to Forex Weaver. Passkeys use the WebAuthn standard through `@simplewebauthn/server` and `@simplewebauthn/browser` (server 13.3.3 and browser 13.3.0). The server stores public-key credential material, never fingerprint images or biometric templates.
 
 ## Configuration
 
