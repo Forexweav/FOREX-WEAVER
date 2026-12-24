@@ -24,6 +24,7 @@ The OAuth authorization-code flow validates state and S256 PKCE, exchanges the c
 - Account settings require a fresh password verification before adding or removing passkeys.
 - Registration and authentication use random 256-bit challenges. Only SHA-256 hashes are stored in PostgreSQL; challenges expire after five minutes and are bound to a purpose and user.
 - SimpleWebAuthn verifies the response, exact origin, RP ID, and user verification. The challenge is atomically consumed only after cryptographic verification succeeds, preventing successful replay.
+- Challenges remain in their original base64url string representation throughout verification and one-time consumption; they are not decoded as UTF-8 text.
 - Credentials are unique, stored against the user's account, and include public key, counter, transport hints, device type, and backup state.
 - Authentication is rate-limited by account and, when available, client IP. Passkey removal is restricted to the signed-in account and requires fresh password verification.
 - Password login remains available as a recovery route.
