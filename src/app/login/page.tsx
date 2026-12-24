@@ -3,6 +3,7 @@ import { Shell } from "@/components/Shell";
 import { ActionForm, Field } from "@/components/ActionForm";
 import { loginAction } from "@/app/actions";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
+import { PasskeyLogin } from "@/components/PasskeyLogin";
 
 export const metadata = { title: "Log in" };
 
@@ -24,7 +25,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         {(sp.reset || sp.changed) && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">Password updated. Please log in with your new password.</p>}
         <div className="card">
           {sp.google && googleMessages[sp.google] && <p role="status" className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">{googleMessages[sp.google]}</p>}
-          <div className="mb-4"><GoogleAuthButton /></div>
+          <div className="mb-4"><GoogleAuthButton /></div>\n          <PasskeyLogin />
           <div className="mb-4 text-center text-xs text-slate-500">OR USE YOUR EMAIL AND PASSWORD</div>
           <ActionForm action={loginAction} submit="Log in">
             <Field label="Username or email" name="identifier" autoComplete="username" />
