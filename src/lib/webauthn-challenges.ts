@@ -53,3 +53,28 @@ export async function consumeWebAuthnChallenge(
     .returning({ id: webauthnChallenges.id });
   return consumed.length === 1;
 }
+
+/** Check challenge binding during cryptographic verification; consume only after success. */
+export async function isValidWebAuthnChallenge(
+  db: AnyDb,
+  challenge: string,
+  purpose: WebAuthnChallengePurpose,
+  userId: string | null,
+): Promise<boolean> {
+  if (!challenge || challenge.length > 256) return false;
+  const userBinding = userId === null
+    ? isNull(webauthnChallenges.userId)
+    : eq(webauthnChallenges.userId, userId);
+  const rows = await db
+    .select({ id: webauthnChallenges.id })
+    .from(webauthnChallenges)
+    .where(and(
+      eq(webauthnChallenges.challengeHash, sha256Hex(challenge)),
+      eq(webauthnChallenges.purpose, purpose),
+      userBinding,
+      isNull(webauthnChallenges.consumedAt),
+      gt(webauthnChallenges.expiresAt, new Date()),
+    ))
+    .limit(1);
+  return rows.length === 1;
+}
