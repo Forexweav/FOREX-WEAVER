@@ -3,9 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAuthenticationResponse, type AuthenticationResponseJSON } from "@simplewebauthn/server";
 import { getDb } from "@/db";
 import { passkeys, users } from "@/db/schema";
-import { createSession, SESSION_DAYS } from "@/lib/auth-service";
+import { createSession, rateLimit, SESSION_DAYS } from "@/lib/auth-service";
 import { clientContext } from "@/lib/session";
-import { rateLimit } from "@/lib/auth-service";
 import { consumeWebAuthnChallenge, isValidWebAuthnChallenge } from "@/lib/webauthn-challenges";
 import { webAuthnConfig } from "@/lib/webauthn-config";
 
