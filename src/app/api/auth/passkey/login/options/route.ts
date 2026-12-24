@@ -4,6 +4,7 @@ import { generateAuthenticationOptions } from "@simplewebauthn/server";
 import { getDb } from "@/db";
 import { passkeys, users } from "@/db/schema";
 import { rateLimit } from "@/lib/auth-service";
+import { clientContext } from "@/lib/session";
 import { createWebAuthnChallenge } from "@/lib/webauthn-challenges";
 import { webAuthnConfig } from "@/lib/webauthn-config";
 
@@ -15,7 +16,9 @@ export async function POST(request: NextRequest) {
     const identifier = typeof body.identifier === "string" ? body.identifier.trim().toLowerCase() : "";
     if (!identifier || identifier.length > 254) return NextResponse.json({ error: "Enter your username or email first" }, { status: 400 });
     const db = getDb();
-    if (!(await rateLimit(db, `passkey-options:${identifier}`, 8, 900))) {
+    const context = await clientContext();
+    if ((context.ip && !(await rateLimit(db, `passkey-options-ip:${context.ip}`, 30, 900))) ||
+        !(await rateLimit(db, `passkey-options:${identifier}`, 8, 900))) {
       return NextResponse.json({ error: "Too many attempts. Please wait and try again." }, { status: 429 });
     }
     const [user] = await db.select().from(users)
@@ -26,7 +29,7 @@ export async function POST(request: NextRequest) {
           .from(passkeys).where(eq(passkeys.userId, user.id))
       : [];
     if (!user || user.status !== "active" || credentials.length === 0) {
-      return NextResponse.json({ error: "No passkey is available for those account details" }, { status: 404 });
+      return NextResponse.json({ error: "Passkey login failed. Check your details or use your password instead." }, { status: 401 });
     }
     const config = webAuthnConfig();
     const challenge = await createWebAuthnChallenge("authentication", user.id);
