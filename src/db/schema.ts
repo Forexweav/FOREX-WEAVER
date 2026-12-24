@@ -125,6 +125,25 @@ export const authAccounts = pgTable(
   ],
 );
 
+export const webauthnChallenges = pgTable(
+  "webauthn_challenges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** SHA-256 of the random WebAuthn challenge; the raw challenge is never stored. */
+    challengeHash: varchar("challenge_hash", { length: 64 }).notNull(),
+    purpose: varchar("purpose", { length: 24 }).notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("webauthn_challenges_hash_uq").on(t.challengeHash),
+    index("webauthn_challenges_expiry_idx").on(t.expiresAt),
+    index("webauthn_challenges_user_idx").on(t.userId),
+  ],
+);
+
 export const passkeys = pgTable(
   "passkeys",
   {
