@@ -5,6 +5,7 @@ import { authAccounts, users } from "@/db/schema";
 import { safeEqual } from "@/lib/crypto";
 import { createSession } from "@/lib/auth-service";
 import { clientContext, getCurrentUser } from "@/lib/session";
+import { appUrl } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) return back(request, "/login?google=not_configured");
 
-  const redirectUri = new URL("/api/auth/google/callback", request.url).toString();
+  const redirectUri = `${appUrl()}/api/auth/google/callback`;
   try {
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
