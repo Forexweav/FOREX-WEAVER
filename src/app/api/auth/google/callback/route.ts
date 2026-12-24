@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { authAccounts, users } from "@/db/schema";
 import { safeEqual } from "@/lib/crypto";
 import { createSession } from "@/lib/auth-service";
-import { clientContext, getCurrentUser } from "@/lib/session";
+import { clientContext, getCurrentUser, hasGoogleLinkReauth } from "@/lib/session";
 import { appUrl } from "@/lib/email";
 
 export const runtime = "nodejs";
@@ -68,6 +68,7 @@ export async function GET(request: NextRequest) {
     if (intent === "link") {
       const current = await getCurrentUser();
       if (!current) return back(request, "/login?google=sign_in_first");
+      if (!(await hasGoogleLinkReauth(current.id))) return back(request, "/settings?google=reauth_required");
       const [existing] = await db
         .select({ userId: authAccounts.userId })
         .from(authAccounts)
