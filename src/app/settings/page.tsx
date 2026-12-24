@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { ActionForm, Field } from "@/components/ActionForm";
-import { changePasswordAction, deleteAccountAction } from "@/app/actions";
+import { changePasswordAction, deleteAccountAction, reauthenticateGoogleLinkAction } from "@/app/actions";
 import { requireUser } from "@/lib/guard";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 import { getDb } from "@/db";
 import { authAccounts } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { hasGoogleLinkReauth } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
@@ -15,9 +16,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const user = await requireUser();
   const sp = await searchParams;
   const [googleAccount] = await getDb().select({ email: authAccounts.emailAtLink }).from(authAccounts).where(eq(authAccounts.userId, user.id)).limit(1);
+  const googleLinkReauthenticated = await hasGoogleLinkReauth(user.id);
   const googleMessages: Record<string, string> = {
     linked: "Google account connected successfully.",
     already_linked: "That Google account is already connected to another Forex Weaver account.",
+    reauth_required: "Please verify your password before connecting Google.",
   };
   return (
     <Shell user={user}>
@@ -34,7 +37,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <section className="card">
           <h2 className="mb-3 text-lg font-semibold">Google sign-in</h2>
           <p className="mb-3 text-sm">Connect Google to sign in without entering your password. You must be signed in to link it; matching email addresses are never linked automatically.</p>
-          {googleAccount ? <p className="mb-3 text-sm text-green-700 dark:text-green-300">Connected: {googleAccount.email ?? "Google account"}</p> : <GoogleAuthButton intent="link" />}
+          {googleAccount ? <p className="mb-3 text-sm text-green-700 dark:text-green-300">Connected: {googleAccount.email ?? "Google account"}</p> : googleLinkReauthenticated ? <GoogleAuthButton intent="link" /> : <ActionForm action={reauthenticateGoogleLinkAction} submit="Verify password to connect Google"><Field label="Current password" name="password" type="password" autoComplete="current-password" /></ActionForm>}
         </section>
         <section className="card">
           <h2 className="mb-3 text-lg font-semibold">Change password</h2>
