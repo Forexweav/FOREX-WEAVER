@@ -22,6 +22,13 @@
       "when": 1798156800000,
       "tag": "0002_google_accounts_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798157400000,
+      "tag": "0003_webauthn_challenges",
+      "breakpoints": true
     }
   ]
 }
