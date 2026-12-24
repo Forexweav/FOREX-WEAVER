@@ -108,6 +108,44 @@ export const users = pgTable(
   ],
 );
 
+export const authAccounts = pgTable(
+  "auth_accounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    providerAccountId: varchar("provider_account_id", { length: 255 }).notNull(),
+    emailAtLink: varchar("email_at_link", { length: 254 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("auth_accounts_provider_subject_uq").on(t.provider, t.providerAccountId),
+    uniqueIndex("auth_accounts_user_provider_uq").on(t.userId, t.provider),
+    index("auth_accounts_user_idx").on(t.userId),
+  ],
+);
+
+export const passkeys = pgTable(
+  "passkeys",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    credentialId: varchar("credential_id", { length: 1024 }).notNull(),
+    publicKey: text("public_key").notNull(),
+    counter: varchar("counter", { length: 32 }).notNull().default("0"),
+    transports: jsonb("transports").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    deviceType: varchar("device_type", { length: 32 }),
+    backedUp: boolean("backed_up").notNull().default(false),
+    name: varchar("name", { length: 80 }).notNull().default("This device"),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("passkeys_credential_id_uq").on(t.credentialId),
+    index("passkeys_user_idx").on(t.userId),
+  ],
+);
+
 export const profiles = pgTable("profiles", {
   userId: uuid("user_id")
     .primaryKey()
