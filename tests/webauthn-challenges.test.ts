@@ -56,4 +56,20 @@ describe("WebAuthn challenge lifecycle", () => {
     );
     expect(row.consumedAt).toBeInstanceOf(Date);
   });
+
+  it("allows only one concurrent consumer of the same challenge", async () => {
+    const db = await makeTestDb();
+    const challenge = "concurrent-authentication-challenge";
+    await db.insert(schema.webauthnChallenges).values({
+      challengeHash: sha256Hex(challenge),
+      purpose: "authentication",
+      userId: null,
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () => consumeWebAuthnChallenge(db, challenge, "authentication", null)),
+    );
+    expect(results.filter(Boolean)).toHaveLength(1);
+  });
 });
