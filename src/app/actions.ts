@@ -91,7 +91,7 @@ export async function reauthenticateGoogleLinkAction(_: FormState, f: FormData):
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    path: "/api/auth/google",
+    path: "/",
     maxAge: 5 * 60,
   });
   revalidatePath("/settings");
