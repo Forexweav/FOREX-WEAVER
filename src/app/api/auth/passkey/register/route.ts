@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { generateRegistrationOptions, verifyRegistrationResponse, type RegistrationResponseJSON } from "@simplewebauthn/server";
 import { getDb } from "@/db";
@@ -67,7 +67,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Passkey verification failed" }, { status: 400 });
     }
     const { credential, credentialDeviceType, credentialBackedUp } = verification.registrationInfo;
-    const consumed = await consumeWebAuthnChallenge(db, response.response.clientDataJSON ? verification.registrationInfo.credential.id && (await import("@simplewebauthn/server/helpers")).isoBase64URL.toUTF8String(response.response.clientDataJSON) : "", "registration", user.id);
+    const clientData = JSON.parse(Buffer.from(response.response.clientDataJSON, "base64url").toString("utf8")) as { challenge?: string };
+    const consumed = await consumeWebAuthnChallenge(db, clientData.challenge ?? "", "registration", user.id);
     if (!consumed) return NextResponse.json({ error: "This passkey request expired or was already used" }, { status: 409 });
     await db.insert(passkeys).values({
       userId: user.id,
