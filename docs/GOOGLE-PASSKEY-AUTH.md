@@ -48,3 +48,8 @@ Configure `APP_URL` to the canonical HTTPS application origin, set `AUTH_REAUTH_
 Passkey registration and assertion verification are not enabled yet. The database table is only the storage foundation; it must not be presented as fingerprint login until server-side WebAuthn challenge verification, origin/RP checks, replay protection, credential counter handling, and device-management tests are implemented. No biometric data is sent to or stored by Forex Weaver; the device authenticator performs the biometric check locally.
 
 This branch has not been deployed and its migration has not been run against production. Complete dependency-lockfile updates and automated build/security tests before release.
+
+
+## One-time WebAuthn challenge storage
+
+The additive `webauthn_challenges` table stores only a SHA-256 hash of each random challenge, its purpose, optional user binding, expiry, and consumption timestamp. Verification must atomically consume an unexpired, unused challenge before accepting a WebAuthn response. The raw challenge is never persisted. Challenges are short-lived and should be periodically pruned after expiry. The migration is additive and does not change existing account or trading data.
