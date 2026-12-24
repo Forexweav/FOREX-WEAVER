@@ -16,7 +16,13 @@ type GoogleProfile = {
 };
 
 function back(request: NextRequest, query: string) {
-  return NextResponse.redirect(new URL(query, request.url));
+  const response = NextResponse.redirect(new URL(query, request.url));
+  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.cookies.set("fw_google_state", "", { path: "/api/auth/google", maxAge: 0 });
+  response.cookies.set("fw_google_intent", "", { path: "/api/auth/google", maxAge: 0 });
+  response.cookies.set("fw_google_verifier", "", { path: "/api/auth/google", maxAge: 0 });
+  return response;
 }
 
 export async function GET(request: NextRequest) {
@@ -25,6 +31,9 @@ export async function GET(request: NextRequest) {
   const intent = request.cookies.get("fw_google_intent")?.value;
   const codeVerifier = request.cookies.get("fw_google_verifier")?.value;
   const code = request.nextUrl.searchParams.get("code");
+  if (intent !== "login" && intent !== "link") {
+    return back(request, "/login?google=invalid_request");
+  }
   if (!state || !expectedState || !safeEqual(state, expectedState) || !code || !codeVerifier) {
     return back(request, "/login?google=invalid_request");
   }
