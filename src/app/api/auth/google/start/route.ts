@@ -1,5 +1,6 @@
 import { randomToken } from "@/lib/crypto";
 import { getCurrentUser } from "@/lib/session";
+import { appUrl } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
   }
 
   const state = randomToken(32);
-  const redirectUri = new URL("/api/auth/google/callback", request.url).toString();
+  const redirectUri = `${appUrl()}/api/auth/google/callback`;
   const target = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   target.search = new URLSearchParams({
     client_id: clientId,
