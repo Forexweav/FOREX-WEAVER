@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { randomToken } from "@/lib/crypto";
 import { getCurrentUser } from "@/lib/session";
 import { appUrl } from "@/lib/email";
@@ -18,6 +19,8 @@ export async function GET(request: NextRequest) {
   }
 
   const state = randomToken(32);
+  const codeVerifier = randomToken(48);
+  const codeChallenge = createHash("sha256").update(codeVerifier).digest("base64url");
   const redirectUri = `${appUrl()}/api/auth/google/callback`;
   const target = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   target.search = new URLSearchParams({
@@ -26,6 +29,8 @@ export async function GET(request: NextRequest) {
     response_type: "code",
     scope: "openid email profile",
     state,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
     prompt: "select_account",
   }).toString();
 
@@ -39,5 +44,6 @@ export async function GET(request: NextRequest) {
   };
   response.cookies.set("fw_google_state", state, cookieOptions);
   response.cookies.set("fw_google_intent", intent, cookieOptions);
+  response.cookies.set("fw_google_verifier", codeVerifier, cookieOptions);
   return response;
 }
