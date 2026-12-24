@@ -1,0 +1,32 @@
+# Google sign-in and passkeys
+
+This feature adds provider identity links and WebAuthn passkey credential storage to the existing PostgreSQL database. It does not store biometric data: fingerprint/face/PIN verification remains on the user's device and the server stores only the public-key credential.
+
+## Configuration
+
+Set these server-only environment variables in the deployment environment:
+
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: OAuth client credentials from a Google Cloud OAuth client configured for the exact callback URL `{APP_URL}/api/auth/google/callback`.
+- `WEBAUTHN_RP_ID`: the app's hostname only (no scheme or path).
+- `WEBAUTHN_RP_NAME`: user-visible relying-party name.
+- `WEBAUTHN_ORIGIN`: exact HTTPS origin of the deployed app (HTTP is suitable only for localhost development).
+
+Never expose the Google client secret in client-side code or commit real credentials.
+
+## Account linking safety
+
+A Google identity must be linked only after verifying Google's ID token server-side (signature, issuer, audience, expiry, nonce and verified email). Do not silently attach a Google identity to an existing account solely because an email string matches. An already signed-in user must re-authenticate with their password or an existing passkey before linking a provider. If a Google email matches an existing account, require the user to sign in to that account first, then explicitly link Google from account settings.
+
+## Passkeys
+
+Use WebAuthn registration and authentication challenges with short expiry, single-use challenge consumption, origin/RP-ID verification, user verification required, and signature-counter / credential checks. The server must never receive or store fingerprint images/templates. On Android, the platform authenticator may use fingerprint, face, or device PIN depending on device configuration.
+
+## Rollout
+
+1. Apply the additive `0002_google_accounts_passkeys.sql` migration.
+2. Configure Google OAuth credentials and the exact callback URL.
+3. Implement and test OAuth state/nonce validation and WebAuthn challenge flows.
+4. Add passkey management to account settings.
+5. Verify recovery paths and test on Android Chrome before enabling in production.
+
+The database migration is additive; existing password hashes, users, sessions, roles and trading settings are not changed.
