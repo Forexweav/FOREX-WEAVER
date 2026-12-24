@@ -15,6 +15,13 @@
       "when": 1797100496704,
       "tag": "0001_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798156800000,
+      "tag": "0002_google_accounts_passkeys",
+      "breakpoints": true
     }
   ]
 }
