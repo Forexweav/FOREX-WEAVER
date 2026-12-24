@@ -15,7 +15,7 @@ Never expose the Google client secret in client-side code or commit real credent
 
 ## Account linking safety
 
-A Google identity must be linked only after verifying Google's ID token server-side (signature, issuer, audience, expiry, nonce and verified email). Do not silently attach a Google identity to an existing account solely because an email string matches. An already signed-in user must re-authenticate with their password or an existing passkey before linking a provider. If a Google email matches an existing account, require the user to sign in to that account first, then explicitly link Google from account settings.
+The current implementation uses the server-side OAuth authorization-code flow, state validation, S256 PKCE, and Google UserInfo over the returned access token; it requires Google to report a verified email. Do not silently attach a Google identity to an existing account solely because an email string matches. Linking requires an active Forex Weaver session plus a fresh password check (five-minute, user-bound, HMAC-signed proof). If a Google email matches an existing account, require the user to sign in to that account first, then explicitly link Google from account settings.
 
 ## Passkeys
 
@@ -23,11 +23,11 @@ Use WebAuthn registration and authentication challenges with short expiry, singl
 
 ## Rollout
 
-1. Apply the additive `0002_google_accounts_passkeys.sql` migration.
-2. Configure Google OAuth credentials and the exact callback URL.
-3. Implement and test OAuth state/nonce validation and WebAuthn challenge flows.
-4. Add passkey management to account settings.
-5. Verify recovery paths and test on Android Chrome before enabling in production.
+1. Apply the additive `0002_google_accounts_passkeys.sql` migration in a controlled environment.
+2. Configure `APP_URL`, `AUTH_REAUTH_SECRET`, Google OAuth credentials, and the exact callback URL.
+3. Complete and test WebAuthn challenge flows and passkey device management.
+4. Add safe passkey recovery and removal flows.
+5. Run build, automated security/regression tests, and Android Chrome tests before enabling in production.
 
 The database migration is additive; existing password hashes, users, sessions, roles and trading settings are not changed.
 
@@ -43,7 +43,7 @@ The feature branch now includes the first Google OAuth slice:
 - Google sign-in creates the normal Forex Weaver session only for an identity already linked to that user.
 - If an identity is not linked, the user is directed to sign in with their existing password and connect it explicitly. New Google-only account creation is not enabled in this first slice.
 
-Configure `APP_URL` to the canonical HTTPS application origin and register the exact redirect URI `{APP_URL}/api/auth/google/callback` in Google Cloud Console. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the hosting provider's secret environment settings; never commit real values.
+Configure `APP_URL` to the canonical HTTPS application origin, set `AUTH_REAUTH_SECRET` to a fresh random secret (for example, `openssl rand -hex 32`), and register the exact redirect URI `{APP_URL}/api/auth/google/callback` in Google Cloud Console. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the hosting provider's secret environment settings; never commit real values.
 
 Passkey registration and assertion verification are not enabled yet. The database table is only the storage foundation; it must not be presented as fingerprint login until server-side WebAuthn challenge verification, origin/RP checks, replay protection, credential counter handling, and device-management tests are implemented. No biometric data is sent to or stored by Forex Weaver; the device authenticator performs the biometric check locally.
 
