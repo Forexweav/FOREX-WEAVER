@@ -4,6 +4,9 @@ import { ActionForm, Field } from "@/components/ActionForm";
 import { changePasswordAction, deleteAccountAction } from "@/app/actions";
 import { requireUser } from "@/lib/guard";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
+import { getDb } from "@/db";
+import { authAccounts } from "@/db/schema";
+import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
@@ -11,6 +14,7 @@ export const metadata = { title: "Settings" };
 export default async function Settings({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const user = await requireUser();
   const sp = await searchParams;
+  const [googleAccount] = await getDb().select({ email: authAccounts.emailAtLink }).from(authAccounts).where(eq(authAccounts.userId, user.id)).limit(1);
   const googleMessages: Record<string, string> = {
     linked: "Google account connected successfully.",
     already_linked: "That Google account is already connected to another Forex Weaver account.",
@@ -30,7 +34,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <section className="card">
           <h2 className="mb-3 text-lg font-semibold">Google sign-in</h2>
           <p className="mb-3 text-sm">Connect Google to sign in without entering your password. You must be signed in to link it; matching email addresses are never linked automatically.</p>
-          <GoogleAuthButton intent="link" />
+          {googleAccount ? <p className="mb-3 text-sm text-green-700 dark:text-green-300">Connected: {googleAccount.email ?? "Google account"}</p> : <GoogleAuthButton intent="link" />}
         </section>
         <section className="card">
           <h2 className="mb-3 text-lg font-semibold">Change password</h2>
