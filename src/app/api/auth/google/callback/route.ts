@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { authAccounts, users } from "@/db/schema";
 import { safeEqual } from "@/lib/crypto";
 import { createSession } from "@/lib/auth-service";
-import { clientContext, getCurrentUser, setSessionCookie } from "@/lib/session";
+import { clientContext, getCurrentUser } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -80,8 +80,8 @@ export async function GET(request: NextRequest) {
         });
       }
       const response = back(request, "/settings?google=linked");
-      response.cookies.delete("fw_google_state");
-      response.cookies.delete("fw_google_intent");
+      response.cookies.set("fw_google_state", "", { path: "/api/auth/google", maxAge: 0 });
+      response.cookies.set("fw_google_intent", "", { path: "/api/auth/google", maxAge: 0 });
       return response;
     }
 
@@ -99,10 +99,16 @@ export async function GET(request: NextRequest) {
     const ctx = await clientContext();
     const session = await createSession(db, identity.user.id, ctx);
     const response = back(request, "/dashboard");
-    response.cookies.delete("fw_google_state");
-    response.cookies.delete("fw_google_intent");
-    // The session cookie is written through the shared Next.js cookie helper.
-    await setSessionCookie(session.token, session.expiresAt);
+    response.cookies.set("fw_google_state", "", { path: "/api/auth/google", maxAge: 0 });
+    response.cookies.set("fw_google_intent", "", { path: "/api/auth/google", maxAge: 0 });
+    response.cookies.set("fw_session", session.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      expires: session.expiresAt,
+      maxAge: 30 * 86400,
+    });
     return response;
   } catch (error) {
     console.error("Google OAuth callback failed", error);
