@@ -5,7 +5,7 @@ import { createHmac } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import {
-  AuthError, destroySession, login, registerUser, requestPasswordReset, resetPassword, verifyEmail,
+  AuthError, destroySession, login, registerUser, requestPasswordReset, resetPassword, verifyEmail, rateLimit,
 } from "@/lib/auth-service";
 import { changePassword, deleteAccount, setAvatar, updateProfile } from "@/lib/account-service";
 import { appUrl, sendEmail } from "@/lib/email";
@@ -83,6 +83,12 @@ export async function reauthenticateGoogleLinkAction(_: FormState, f: FormData):
   if (!user) redirect("/login");
   const secret = process.env.AUTH_REAUTH_SECRET ?? "";
   if (secret.length < 32) return { error: "Account security is not configured yet. Please contact support." };
+  const ctx = await clientContext();
+  const db = getDb();
+  if (!(await rateLimit(db, `reauth-google:${user.id}`, 5, 900)) || (ctx.ip && !(await rateLimit(db, `reauth-google-ip:${ctx.ip}`, 20, 900)))) return { error: "Too many verification attempts. Please wait 15 minutes." };
+  const ctx = await clientContext();
+  const db = getDb();
+  if (!(await rateLimit(db, `reauth-passkey:${user.id}`, 5, 900)) || (ctx.ip && !(await rateLimit(db, `reauth-passkey-ip:${ctx.ip}`, 20, 900)))) return { error: "Too many verification attempts. Please wait 15 minutes." };
   if (!(await verifyPassword(user.passwordHash, str(f, "password")))) return { error: "Password is incorrect." };
   const expires = Date.now() + 5 * 60_000;
   const payload = `${user.id}.${expires}`;
