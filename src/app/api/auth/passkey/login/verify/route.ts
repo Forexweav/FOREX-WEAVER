@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const config = webAuthnConfig();
     const verification = await verifyAuthenticationResponse({
       response,
-      expectedChallenge: async (challenge) => isValidWebAuthnChallenge(db, challenge, "authentication", user.id),
+      expectedChallenge: async (challenge) => isValidWebAuthnChallenge(db, Buffer.from(challenge, "base64url").toString("utf8"), "authentication", user.id),
       expectedOrigin: config.origin,
       expectedRPID: config.rpId,
       requireUserVerification: true,
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     });
     if (!verification.verified) return NextResponse.json({ error: "Passkey login failed" }, { status: 401 });
     const clientData = JSON.parse(Buffer.from(response.response.clientDataJSON, "base64url").toString("utf8")) as { challenge?: string };
-    const consumed = await consumeWebAuthnChallenge(db, clientData.challenge ?? "", "authentication", user.id);
+    const consumed = await consumeWebAuthnChallenge(db, Buffer.from(clientData.challenge ?? "", "base64url").toString("utf8"), "authentication", user.id);
     if (!consumed) return NextResponse.json({ error: "This passkey request expired or was already used" }, { status: 409 });
     await db.update(passkeys).set({
       counter: String(verification.authenticationInfo.newCounter),
