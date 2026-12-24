@@ -53,3 +53,5 @@ This branch has not been deployed and its migration has not been run against pro
 ## One-time WebAuthn challenge storage
 
 The additive `webauthn_challenges` table stores only a SHA-256 hash of each random challenge, its purpose, optional user binding, expiry, and consumption timestamp. Verification must atomically consume an unexpired, unused challenge before accepting a WebAuthn response. The raw challenge is never persisted. Challenges are short-lived and should be periodically pruned after expiry. The migration is additive and does not change existing account or trading data.
+
+The server helper in `src/lib/webauthn-challenges.ts` generates 256-bit random challenges, stores only their SHA-256 hashes, binds them to a purpose and (when applicable) a user, and consumes them with one atomic conditional update. Registration and authentication endpoints must call `consumeWebAuthnChallenge()` only after cryptographic response verification has succeeded, and must reject the response if consumption returns `false`. This ensures failed verification does not burn a legitimate challenge while still preventing replay after a successful verification.
