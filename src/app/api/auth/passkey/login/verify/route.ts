@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { passkeys, users } from "@/db/schema";
 import { createSession, SESSION_DAYS } from "@/lib/auth-service";
 import { clientContext } from "@/lib/session";
+import { rateLimit } from "@/lib/auth-service";
 import { consumeWebAuthnChallenge, isValidWebAuthnChallenge } from "@/lib/webauthn-challenges";
 import { webAuthnConfig } from "@/lib/webauthn-config";
 
@@ -17,8 +18,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid passkey response" }, { status: 400 });
     }
     const db = getDb();
+    const context = await clientContext();
+    if (context.ip && !(await rateLimit(db, `passkey-verify-ip:${context.ip}`, 20, 900))) {
+      return NextResponse.json({ error: "Too many attempts. Please wait and try again." }, { status: 429 });
+    }
     const [passkey] = await db.select().from(passkeys).where(eq(passkeys.credentialId, response.id)).limit(1);
     if (!passkey) return NextResponse.json({ error: "Passkey login failed" }, { status: 401 });
+    if (!(await rateLimit(db, `passkey-verify-user:${passkey.userId}`, 10, 900))) {
+      return NextResponse.json({ error: "Too many attempts. Please wait and try again." }, { status: 429 });
+    }
     const [user] = await db.select().from(users).where(eq(users.id, passkey.userId)).limit(1);
     if (!user || user.status !== "active") return NextResponse.json({ error: "Passkey login failed" }, { status: 401 });
     const config = webAuthnConfig();
@@ -43,7 +51,7 @@ export async function POST(request: NextRequest) {
       counter: String(verification.authenticationInfo.newCounter),
       lastUsedAt: new Date(),
     }).where(and(eq(passkeys.id, passkey.id), eq(passkeys.userId, user.id)));
-    const session = await createSession(db, user.id, await clientContext());
+    const session = await createSession(db, user.id, context);
     const result = NextResponse.json({ verified: true, redirectTo: "/dashboard" });
     result.cookies.set("fw_session", session.token, {
       httpOnly: true,
