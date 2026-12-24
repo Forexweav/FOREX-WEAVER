@@ -1,0 +1,36 @@
+name: Feature branch checks
+
+on:
+  push:
+    branches:
+      - feature/google-passkey-auth
+  pull_request:
+    branches:
+      - main
+      - feature/google-passkey-auth
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/forexweaver
+      APP_URL: http://localhost:3000
+      AUTH_REAUTH_SECRET: test-only-reauth-secret-that-is-long-enough-32
+      CREDENTIAL_ENCRYPTION_KEY: 0000000000000000000000000000000000000000000000000000000000000000
+      WEBAUTHN_RP_ID: localhost
+      WEBAUTHN_RP_NAME: Forex Weaver
+      WEBAUTHN_ORIGIN: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run tests
+        run: npm test
+      - name: Build application
+        run: npm run build
