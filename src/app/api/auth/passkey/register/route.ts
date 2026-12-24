@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     const config = webAuthnConfig();
     const verification = await verifyRegistrationResponse({
       response,
-      expectedChallenge: async (challenge) => isValidWebAuthnChallenge(db, Buffer.from(challenge, "base64url").toString("utf8"), "registration", user.id),
+      expectedChallenge: async (challenge) => isValidWebAuthnChallenge(db, challenge, "registration", user.id),
       expectedOrigin: config.origin,
       expectedRPID: config.rpId,
       requireUserVerification: true,
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     }
     const { credential, credentialDeviceType, credentialBackedUp } = verification.registrationInfo;
     const clientData = JSON.parse(Buffer.from(response.response.clientDataJSON, "base64url").toString("utf8")) as { challenge?: string };
-    const consumed = await consumeWebAuthnChallenge(db, Buffer.from(clientData.challenge ?? "", "base64url").toString("utf8"), "registration", user.id);
+    const consumed = await consumeWebAuthnChallenge(db, clientData.challenge ?? "", "registration", user.id);
     if (!consumed) return NextResponse.json({ error: "This passkey request expired or was already used" }, { status: 409 });
     await db.insert(passkeys).values({
       userId: user.id,
