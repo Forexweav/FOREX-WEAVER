@@ -3,15 +3,22 @@ import { Shell } from "@/components/Shell";
 import { ActionForm, Field } from "@/components/ActionForm";
 import { changePasswordAction, deleteAccountAction } from "@/app/actions";
 import { requireUser } from "@/lib/guard";
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
 
-export default async function Settings() {
+export default async function Settings({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const user = await requireUser();
+  const sp = await searchParams;
+  const googleMessages: Record<string, string> = {
+    linked: "Google account connected successfully.",
+    already_linked: "That Google account is already connected to another Forex Weaver account.",
+  };
   return (
     <Shell user={user}>
       <h1 className="mb-4 text-2xl font-bold">Account settings</h1>
+      {sp.google && googleMessages[sp.google] && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800 dark:bg-green-950 dark:text-green-200">{googleMessages[sp.google]}</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
           <h2 className="mb-3 text-lg font-semibold">Account</h2>
@@ -19,6 +26,11 @@ export default async function Settings() {
             <div><dt className="inline font-medium">Email: </dt><dd className="inline">{user.email} {user.emailVerifiedAt ? "(verified)" : "(not verified)"}</dd></div>
             <div><dt className="inline font-medium">Role: </dt><dd className="inline capitalize">{user.role}</dd></div>
           </dl>
+        </section>
+        <section className="card">
+          <h2 className="mb-3 text-lg font-semibold">Google sign-in</h2>
+          <p className="mb-3 text-sm">Connect Google to sign in without entering your password. You must be signed in to link it; matching email addresses are never linked automatically.</p>
+          <GoogleAuthButton intent="link" />
         </section>
         <section className="card">
           <h2 className="mb-3 text-lg font-semibold">Change password</h2>
