@@ -30,3 +30,21 @@ Use WebAuthn registration and authentication challenges with short expiry, singl
 5. Verify recovery paths and test on Android Chrome before enabling in production.
 
 The database migration is additive; existing password hashes, users, sessions, roles and trading settings are not changed.
+
+
+## Current implementation checkpoint
+
+The feature branch now includes the first Google OAuth slice:
+
+- `/api/auth/google/start` begins the Google authorization-code flow with a random, HttpOnly, short-lived state cookie.
+- `/api/auth/google/callback` exchanges the code server-side and retrieves the verified Google profile from Google's UserInfo endpoint over TLS.
+- Existing users can connect Google only while already signed in from Account settings.
+- A Google identity can belong to only one Forex Weaver account. Matching email addresses are never silently linked.
+- Google sign-in creates the normal Forex Weaver session only for an identity already linked to that user.
+- If an identity is not linked, the user is directed to sign in with their existing password and connect it explicitly. New Google-only account creation is not enabled in this first slice.
+
+Configure `APP_URL` to the canonical HTTPS application origin and register the exact redirect URI `{APP_URL}/api/auth/google/callback` in Google Cloud Console. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the hosting provider's secret environment settings; never commit real values.
+
+Passkey registration and assertion verification are not enabled yet. The database table is only the storage foundation; it must not be presented as fingerprint login until server-side WebAuthn challenge verification, origin/RP checks, replay protection, credential counter handling, and device-management tests are implemented. No biometric data is sent to or stored by Forex Weaver; the device authenticator performs the biometric check locally.
+
+This branch has not been deployed and its migration has not been run against production. Complete dependency-lockfile updates and automated build/security tests before release.
