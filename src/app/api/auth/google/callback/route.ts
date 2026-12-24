@@ -86,6 +86,7 @@ export async function GET(request: NextRequest) {
       response.cookies.set("fw_google_state", "", { path: "/api/auth/google", maxAge: 0 });
       response.cookies.set("fw_google_intent", "", { path: "/api/auth/google", maxAge: 0 });
       response.cookies.set("fw_google_verifier", "", { path: "/api/auth/google", maxAge: 0 });
+      response.cookies.set("fw_google_reauth", "", { path: "/api/auth/google", maxAge: 0 });
       return response;
     }
 
