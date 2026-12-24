@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, lt } from "drizzle-orm";
 import { getDb } from "@/db";
 import { webauthnChallenges } from "@/db/schema";
 import type { AnyDb } from "@/lib/auth-service";
@@ -16,8 +16,10 @@ export async function createWebAuthnChallenge(
   purpose: WebAuthnChallengePurpose,
   userId: string | null,
 ): Promise<string> {
+  const db = getDb();
+  await db.delete(webauthnChallenges).where(lt(webauthnChallenges.expiresAt, new Date()));
   const challenge = randomToken(32);
-  await getDb().insert(webauthnChallenges).values({
+  await db.insert(webauthnChallenges).values({
     challengeHash: sha256Hex(challenge),
     purpose,
     userId,
