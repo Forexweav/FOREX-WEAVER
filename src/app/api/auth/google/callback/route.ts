@@ -85,7 +85,6 @@ export async function GET(request: NextRequest) {
       const response = back(request, "/settings?google=linked");
       response.cookies.set("fw_google_state", "", { path: "/api/auth/google", maxAge: 0 });
       response.cookies.set("fw_google_intent", "", { path: "/api/auth/google", maxAge: 0 });
-    response.cookies.set("fw_google_verifier", "", { path: "/api/auth/google", maxAge: 0 });
       response.cookies.set("fw_google_verifier", "", { path: "/api/auth/google", maxAge: 0 });
       return response;
     }
@@ -106,6 +105,7 @@ export async function GET(request: NextRequest) {
     const response = back(request, "/dashboard");
     response.cookies.set("fw_google_state", "", { path: "/api/auth/google", maxAge: 0 });
     response.cookies.set("fw_google_intent", "", { path: "/api/auth/google", maxAge: 0 });
+    response.cookies.set("fw_google_verifier", "", { path: "/api/auth/google", maxAge: 0 });
     response.cookies.set("fw_session", session.token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
