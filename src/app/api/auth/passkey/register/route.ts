@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateRegistrationOptions, verifyRegistrationResponse, type RegistrationResponseJSON } from "@simplewebauthn/server";
 import { getDb } from "@/db";
 import { passkeys } from "@/db/schema";
-import { getCurrentUser, hasPasskeyReauth } from "@/lib/session";
+import { getCurrentUser, hasPasskeyReauth, clientContext } from "@/lib/session";
+import { rateLimit } from "@/lib/auth-service";
 import { webAuthnConfig } from "@/lib/webauthn-config";
 import { createWebAuthnChallenge, consumeWebAuthnChallenge, isValidWebAuthnChallenge } from "@/lib/webauthn-challenges";
 
@@ -15,6 +16,11 @@ export async function GET() {
   if (!(await hasPasskeyReauth(user.id))) return NextResponse.json({ error: "Verify your password first" }, { status: 403 });
   try {
     const db = getDb();
+    const context = await clientContext();
+    if ((context.ip && !(await rateLimit(db, `passkey-register-options-ip:${context.ip}`, 20, 900))) ||
+        !(await rateLimit(db, `passkey-register-options-user:${user.id}`, 10, 900))) {
+      return NextResponse.json({ error: "Too many attempts. Please wait and try again." }, { status: 429 });
+    }
     const config = webAuthnConfig();
     const existing = await db.select({ credentialId: passkeys.credentialId, transports: passkeys.transports })
       .from(passkeys).where(eq(passkeys.userId, user.id));
@@ -54,6 +60,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid passkey response" }, { status: 400 });
     }
     const db = getDb();
+    const context = await clientContext();
+    if ((context.ip && !(await rateLimit(db, `passkey-register-verify-ip:${context.ip}`, 20, 900))) ||
+        !(await rateLimit(db, `passkey-register-verify-user:${user.id}`, 10, 900))) {
+      return NextResponse.json({ error: "Too many attempts. Please wait and try again." }, { status: 429 });
+    }
     const config = webAuthnConfig();
     const verification = await verifyRegistrationResponse({
       response,
