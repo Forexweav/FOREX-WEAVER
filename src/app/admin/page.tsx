@@ -84,6 +84,9 @@ export default async function AdminDashboard() {
           <Link href="/admin/users" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">User directory <span className="block text-xs text-slate-400">Accounts &amp; access →</span></Link>
           <Link href="/admin/operations" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Operations <span className="block text-xs text-slate-400">Platform status →</span></Link>
           <Link href="/admin/risk-safety" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Risk &amp; safety <span className="block text-xs text-slate-400">Safety overview →</span></Link>
+          <Link href="#platform-overview" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Overview <span className="block text-xs text-slate-400">Platform totals →</span></Link>
+          <Link href="#feedback" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Feedback <span className="block text-xs text-slate-400">Review submissions →</span></Link>
+          <Link href="#support-settings" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Support settings <span className="block text-xs text-slate-400">Contact details →</span></Link>
           <Link href="#developer-slots" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Developer access <span className="block text-xs text-slate-400">Manage team →</span></Link>
         </div>
       </section>
@@ -102,7 +105,7 @@ export default async function AdminDashboard() {
         <p className="mt-3 text-xs text-slate-500">Invitation tokens are stored as hashes and shown only when generated. Developer permissions never grant owner-admin access. Public DEMO access remains free.</p>
       </section>
 
-      <section aria-label="Platform overview" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <section id="platform-overview" aria-label="Platform overview" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {metrics.map(([label, value]) => (
           <article className="card" key={label}>
             <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{label}</p>
@@ -141,7 +144,7 @@ export default async function AdminDashboard() {
       </section>
 
 
-      <section className="card mt-4">
+      <section id="feedback" className="card mt-4">
         <h2 className="mb-3 text-lg font-semibold">Feedback moderation</h2>
         {feedbackItems.length ? <div className="space-y-4">{feedbackItems.map((item) => <article key={item.id} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{item.username} · {item.category.replaceAll("_", " ")}</p><span className="text-xs text-slate-500">{dateLabel(item.createdAt)}</span></div>
@@ -166,7 +169,7 @@ export default async function AdminDashboard() {
         {announcements.length ? <ul className="space-y-3">{announcements.map((item) => <li key={item.id} className="border-b border-slate-100 pb-3 last:border-0 dark:border-slate-800"><p className="font-medium">{item.title}</p><p className="mt-1 whitespace-pre-wrap text-sm text-slate-600 dark:text-slate-400">{item.body}</p><p className="mt-1 text-xs text-slate-500">{dateLabel(item.createdAt)}</p></li>)}</ul> : <p className="text-sm text-slate-500">No announcements published yet.</p>}
       </section>
 
-      <section className="card mt-4">
+      <section id="support-settings" className="card mt-4">
         <h2 className="mb-2 text-lg font-semibold">Community and support settings</h2>
         <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">Set real contact details when ready. Blank values remain unset; no links are invented.</p>
         {(["support_email", "whatsapp_group_url", "telegram_group_url"] as const).map((key) => {
