@@ -622,3 +622,18 @@ export const tradingEvents = pgTable(
   },
   (t) => [index("trading_events_user_idx").on(t.userId, t.createdAt)],
 );
+
+
+// ---------- Terms and Conditions acceptance ----------
+export const termsAcceptances = pgTable(
+  "terms_acceptances",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    termsVersion: varchar("terms_version", { length: 40 }).notNull(),
+    source: varchar("source", { length: 32 }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+    ip: varchar("ip", { length: 64 }),
+  },
+  (t) => [index("terms_acceptances_user_idx").on(t.userId), index("terms_acceptances_version_idx").on(t.termsVersion)],
+);

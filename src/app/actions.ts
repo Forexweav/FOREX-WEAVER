@@ -10,6 +10,7 @@ import { appUrl, sendEmail } from "@/lib/email";
 import { clearSessionCookie, clientContext, getCurrentUser, getSessionToken, setSessionCookie } from "@/lib/session";
 import { saveImage, UploadError } from "@/lib/uploads";
 import { createSession } from "@/lib/auth-service";
+import { TERMS_VERSION } from "@/lib/terms-version";
 
 export type FormState = { error?: string; ok?: string; fieldErrors?: Record<string, string[] | undefined>; values?: Record<string, string> } | null;
 
@@ -40,13 +41,14 @@ async function sendVerification(email: string, token: string) {
 }
 
 async function doRegister(f: FormData, developerInviteCode?: string): Promise<FormState> {
+  if (str(f, "termsAccepted") !== "yes") return { error: "Please read and accept the Terms and Conditions before creating your account.", values: keep(f) };
   const db = getDb();
   const ctx = await clientContext();
   try {
     const { user, verifyToken } = await registerUser(
       db,
       { username: str(f, "username"), email: str(f, "email"), password: str(f, "password"), ref: str(f, "ref") || undefined },
-      { ip: ctx.ip, developerInviteCode },
+      { ip: ctx.ip, developerInviteCode, termsAccepted: true, termsVersion: TERMS_VERSION, termsSource: developerInviteCode ? "developer_invite" : "public_signup" },
     );
     await sendVerification(user.email, verifyToken).catch(console.error);
     const s = await createSession(db, user.id, ctx);

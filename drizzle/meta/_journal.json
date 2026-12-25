@@ -50,6 +50,13 @@
       "when": 1797689349464,
       "tag": "0006_one_time_developer_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798211939334,
+      "tag": "0007_terms_acceptances",
+      "breakpoints": true
     }
   ]
 }

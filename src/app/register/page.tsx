@@ -18,7 +18,8 @@ export default async function Register({ searchParams }: { searchParams: Promise
             <Field label="Email" name="email" type="email" autoComplete="email" />
             <Field label="Password" name="password" type="password" autoComplete="new-password" hint="At least 10 characters" />
             <input type="hidden" name="ref" value={ref ?? ""} />
-            <p className="text-xs text-slate-600 dark:text-slate-400">By creating an account you accept that trading involves risk of loss.</p>
+            <label className="flex items-start gap-3 pt-2 text-sm text-slate-700 dark:text-slate-300"><input className="mt-1" type="checkbox" name="termsAccepted" value="yes" required /><span>I have read and agree to the <Link className="underline" href="/terms" target="_blank" rel="noreferrer">Terms and Conditions</Link>.</span></label>
+            <p className="text-xs text-slate-600 dark:text-slate-400">Trading involves risk of loss. Please read the Terms and Conditions before creating your account.</p>
           </ActionForm>
         </div>
         <p className="mt-4 text-center text-sm">Already registered? <Link className="underline" href="/login">Log in</Link></p>

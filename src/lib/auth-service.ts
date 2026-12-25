@@ -8,7 +8,7 @@ import { registerSchema, loginSchema } from "./validation";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyDb = PgDatabase<any, typeof schema>;
 
-const { users, profiles, sessions, emailTokens, subscriptions, engineSettings, accountRiskSettings, referrals, rateLimits, developerSlots, auditLogs } = schema;
+const { users, profiles, sessions, emailTokens, subscriptions, engineSettings, accountRiskSettings, referrals, rateLimits, developerSlots, auditLogs, termsAcceptances } = schema;
 
 export const SESSION_DAYS = 30;
 export const MAX_DEVELOPER_ACCOUNTS = 5; // including the owner
@@ -70,6 +70,9 @@ export type RegisterContext = {
   /** Present only on the private developer registration route */
   developerInviteCode?: string;
   env?: NodeJS.ProcessEnv;
+  termsAccepted?: boolean;
+  termsVersion?: string;
+  termsSource?: "public_signup" | "developer_invite";
 };
 
 export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterContext = {}) {
@@ -77,6 +80,9 @@ export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterCo
   const parsed = registerSchema.safeParse(rawInput);
   if (!parsed.success) throw new AuthError("validation", "Invalid registration details", parsed.error.flatten());
   const input = parsed.data;
+  if (!ctx.termsAccepted || !ctx.termsVersion || !ctx.termsSource) {
+    throw new AuthError("validation", "You must accept the current Terms and Conditions before registering");
+  }
   const isDeveloperRoute = ctx.developerInviteCode !== undefined;
 
   if (ctx.ip && !(await rateLimit(db, `register:${ctx.ip}`, 10, 3600))) {
@@ -143,6 +149,12 @@ export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterCo
     }
 
     await tx.insert(profiles).values({ userId: user.id, displayName: input.username });
+    await tx.insert(termsAcceptances).values({
+      userId: user.id,
+      termsVersion: ctx.termsVersion!,
+      source: ctx.termsSource!,
+      ip: ctx.ip ?? null,
+    });
 
     // DEMO access is permanently free for every account. LIVE access remains separately locked.
     await tx.insert(subscriptions).values({ userId: user.id, status: "permanent" });
