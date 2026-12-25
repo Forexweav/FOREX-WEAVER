@@ -8,7 +8,7 @@ import { DeveloperInviteForm } from "@/components/DeveloperInviteForm";
 import { requireOwner } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Owner administration" };
+export const metadata = { title: "Developer 1 Control Room" };
 
 const dateLabel = (value: Date | null | undefined) =>
   value ? new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(value) : "—";
@@ -63,7 +63,7 @@ export default async function AdminDashboard() {
   return (
     <Shell user={owner}>
       <div className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Restricted · Owner only</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Restricted · Developer 1 only</p>
         <h1 className="mt-1 text-2xl font-bold">Platform administration</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Owner tools for account oversight, feedback, announcements and support details. Payment, withdrawal and trading controls remain disabled.</p>
       </div>
@@ -77,8 +77,8 @@ export default async function AdminDashboard() {
 
       <section className="card mt-4 border-emerald-500/40 bg-gradient-to-br from-slate-950 to-slate-900 text-white shadow-xl">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">Forex Weaver · Command Centre</p><h2 className="mt-1 text-xl font-bold">Owner control room</h2><p className="mt-1 max-w-2xl text-sm text-slate-300">A restricted workspace for platform oversight, developer access and operational safety.</p></div>
-          <span className="rounded-full border border-emerald-400/40 px-3 py-1 text-xs font-semibold text-emerald-200">OWNER ACCESS</span>
+          <div><p className="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">Forex Weaver · Command Centre</p><h2 className="mt-1 text-xl font-bold">Developer 1 Control Room</h2><p className="mt-1 max-w-2xl text-sm text-slate-300">A restricted workspace for platform oversight, developer access and operational safety.</p></div>
+          <span className="rounded-full border border-emerald-400/40 px-3 py-1 text-xs font-semibold text-emerald-200">DEVELOPER 1 · SUPER ADMIN</span>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Link href="/admin/users" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">User directory <span className="block text-xs text-slate-400">Accounts &amp; access →</span></Link>
@@ -89,10 +89,10 @@ export default async function AdminDashboard() {
       </section>
 
       <section className="card mt-4">
-        <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Restricted team access</p><h2 className="text-lg font-bold">Developer slots 1–5</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Five permanent developer places in total, including the owner. Each invitation is unique, slot-bound, expires after 7 days and can be used once.</p></div><span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold dark:bg-slate-800">{developerSlotRows.filter((x) => x.claimedByUserId).length}/5 claimed</span></div>
+        <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Restricted team access</p><h2 className="text-lg font-bold">Developer slots 1–5</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Five permanent developer places in total. Developer 1 is the sole Super Admin; Developers 2–5 have restricted access. Each invitation is unique, slot-bound, expires after 7 days and can be used once.</p></div><span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold dark:bg-slate-800">{developerSlotRows.filter((x) => x.claimedByUserId).length}/5 claimed</span></div>
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
           {developerSlotRows.map((slot) => <article key={slot.slot} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-            <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Developer {slot.slot}</h3><span className={slot.claimedByUserId ? "rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"}>{slot.claimedByUserId ? "Claimed" : slot.inviteExpiresAt && slot.inviteExpiresAt > new Date() ? "Invite active" : "Available"}</span></div>
+            <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{slot.slot === 1 ? "Developer 1 · Super Admin" : `Developer ${slot.slot}`}</h3><span className={slot.claimedByUserId ? "rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300"}>{slot.claimedByUserId ? "Claimed" : slot.inviteExpiresAt && slot.inviteExpiresAt > new Date() ? "Invite active" : "Available"}</span></div>
             {slot.claimedByUserId ? <p className="mt-2 text-sm">{slot.claimedUsername} <span className="text-slate-500">· {slot.claimedEmail}</span></p> : <div className="mt-3">
               <DeveloperInviteForm slot={slot.slot} defaultEmail={slot.invitedEmail} />
             </div>}
