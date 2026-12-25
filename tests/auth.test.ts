@@ -80,7 +80,7 @@ describe("developer accounts", () => {
     await expect(registerUser(db, { username: "bad_invite", email: "owner@example.com", password: goodPassword }, { ...developerTermsContext, developerInviteCode: "wrong-token-value-that-is-long-enough-to-pass-format", env })).rejects.toMatchObject({ code: "invalid_invite" });
     await expect(registerUser(db, { username: "wrong_email", email: "stranger@example.com", password: goodPassword }, { ...developerTermsContext, developerInviteCode: token, env })).rejects.toMatchObject({ code: "invalid_invite" });
     await db.update(schema.developerSlots).set({ inviteExpiresAt: new Date(Date.now() - 1000) }).where(eq(schema.developerSlots.slot, 1));
-    await expect(registerUser(db, { username: "expired", email: "owner@example.com", password: goodPassword }, { developerInviteCode: token, env })).rejects.toMatchObject({ code: "invalid_invite" });
+    await expect(registerUser(db, { username: "expired", email: "owner@example.com", password: goodPassword }, { ...developerTermsContext, developerInviteCode: token, env })).rejects.toMatchObject({ code: "invalid_invite" });
   });
 
   it("gives permanent free access, makes the owner an owner, and enforces five one-time slots", async () => {

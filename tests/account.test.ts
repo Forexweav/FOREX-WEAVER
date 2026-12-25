@@ -15,7 +15,7 @@ beforeAll(async () => {
   db = await makeTestDb();
   process.env.UPLOAD_DIR = await mkdtemp(path.join(tmpdir(), "fw-up-"));
 });
-const mk = (n: string) => registerUser(db, { username: `acct_${n}`, email: `a${n}@example.com`, password: goodPassword });
+const mk = (n: string) => registerUser(db, { username: `acct_${n}`, email: `a${n}@example.com`, password: goodPassword }, { termsAccepted: true, termsVersion: "2026-12-25-v1", termsSource: "public_signup" });
 
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32)]);
 
@@ -84,7 +84,7 @@ describe("password change, export, deletion", () => {
     const env = { OWNER_EMAIL: "own@example.com" } as unknown as NodeJS.ProcessEnv;
     const token = "developer-slot-token-for-account-deletion-test";
     await db.update(schema.developerSlots).set({ invitedEmail: "own@example.com", inviteTokenHash: sha256Hex(token), inviteExpiresAt: new Date(Date.now() + 60_000) }).where(eq(schema.developerSlots.slot, 1));
-    const { user } = await registerUser(db, { username: "dev_free", email: "own@example.com", password: goodPassword }, { developerInviteCode: token, env });
+    const { user } = await registerUser(db, { username: "dev_free", email: "own@example.com", password: goodPassword }, { developerInviteCode: token, env, termsAccepted: true, termsVersion: "2026-12-25-v1", termsSource: "developer_invite" });
     await db.update(schema.users).set({ role: "developer" }).where(eq(schema.users.id, user.id)); // owner deletion is blocked separately
     await deleteAccount(db, user.id, goodPassword);
     const slots = await db.select().from(schema.developerSlots);

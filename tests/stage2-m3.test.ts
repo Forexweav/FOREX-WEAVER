@@ -14,7 +14,7 @@ beforeAll(async () => {
   db = await makeTestDb();
   process.env.CREDENTIAL_ENCRYPTION_KEY = "cd".repeat(32);
 });
-const mk = (n: string) => registerUser(db, { username: `m3_user_${n}`, email: `m3${n}@example.com`, password: goodPassword });
+const mk = (n: string) => registerUser(db, { username: `m3_user_${n}`, email: `m3${n}@example.com`, password: goodPassword }, { termsAccepted: true, termsVersion: "2026-12-25-v1", termsSource: "public_signup" });
 const rejects = async (p: PromiseLike<unknown>, constraint?: string) => {
   try { await p; return false; } catch (e) {
     if (!constraint) return true;
