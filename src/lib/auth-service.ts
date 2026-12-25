@@ -120,7 +120,7 @@ export async function registerUser(db: AnyDb, rawInput: unknown, ctx: RegisterCo
         throw new AuthError("invalid_invite", "This invitation was issued for a different email address");
       }
       slot = invitation.slot;
-      role = env.OWNER_EMAIL && env.OWNER_EMAIL.trim().toLowerCase() === input.email ? "owner" : "developer";
+      role = slot === 1 ? "owner" : "developer";
     }
 
     let referrer: { id: string } | undefined;
