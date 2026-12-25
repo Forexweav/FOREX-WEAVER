@@ -11,8 +11,10 @@ import { goodPassword, makeTestDb } from "./helpers";
 let db: Awaited<ReturnType<typeof makeTestDb>>;
 beforeAll(async () => { db = await makeTestDb(); });
 
+const publicTermsContext = { termsAccepted: true, termsVersion: "2026-12-25-v1", termsSource: "public_signup" as const };
+const developerTermsContext = { termsAccepted: true, termsVersion: "2026-12-25-v1", termsSource: "developer_invite" as const };
 const reg = (n: string, extra: Record<string, unknown> = {}) =>
-  registerUser(db, { username: `user_${n}`, email: `u${n}@example.com`, password: goodPassword, ...extra }, { ip: `10.0.0.${n}` });
+  registerUser(db, { username: `user_${n}`, email: `u${n}@example.com`, password: goodPassword, ...extra }, { ...publicTermsContext, ip: `10.0.0.${n}` });
 
 describe("registration", () => {
   it("creates a subscriber with permanent free DEMO access and original loss defaults", async () => {
@@ -32,25 +34,30 @@ describe("registration", () => {
     expect(byEngine.swing.dailyLossLimitMinor).toBe(1000);
     expect(byEngine.scalping.dailyLossLimitMinor).toBe(500);
     expect(engines.every((e) => e.enabled === false)).toBe(true);
+    const acceptances = await db.select().from(schema.termsAcceptances).where(eq(schema.termsAcceptances.userId, user.id));
+    expect(acceptances).toHaveLength(1);
+    expect(acceptances[0].termsVersion).toBe("2026-12-25-v1");
+    expect(acceptances[0].source).toBe("public_signup");
   });
 
   it("rejects duplicate email/username (case-insensitive) and weak passwords", async () => {
     await reg("2");
-    await expect(registerUser(db, { username: "USER_2", email: "other@example.com", password: goodPassword })).rejects.toMatchObject({ code: "taken" });
-    await expect(registerUser(db, { username: "fresh", email: "U2@EXAMPLE.COM", password: goodPassword })).rejects.toMatchObject({ code: "taken" });
-    await expect(registerUser(db, { username: "weak", email: "weak@example.com", password: "short" })).rejects.toMatchObject({ code: "validation" });
+    await expect(registerUser(db, { username: "no_terms", email: "no-terms@example.com", password: goodPassword })).rejects.toMatchObject({ code: "validation" });
+    await expect(registerUser(db, { username: "USER_2", email: "other@example.com", password: goodPassword }, publicTermsContext)).rejects.toMatchObject({ code: "taken" });
+    await expect(registerUser(db, { username: "fresh", email: "U2@EXAMPLE.COM", password: goodPassword }, publicTermsContext)).rejects.toMatchObject({ code: "taken" });
+    await expect(registerUser(db, { username: "weak", email: "weak@example.com", password: "short" }, publicTermsContext)).rejects.toMatchObject({ code: "validation" });
   });
 
   it("attributes referrals, ignores unknown codes, and flags repeated sign-ups from one network", async () => {
     const { user: referrer } = await reg("3");
-    const ctx = { ip: "203.0.113.9" };
+    const ctx = { ...publicTermsContext, ip: "203.0.113.9" };
     for (let i = 0; i < 3; i++) {
       await registerUser(db, { username: `ref_kid_${i}`, email: `kid${i}@example.com`, password: goodPassword, ref: referrer.referralCode }, ctx);
     }
     const rows = await db.select().from(schema.referrals).where(eq(schema.referrals.referrerUserId, referrer.id));
     expect(rows).toHaveLength(3);
     expect(rows.filter((r) => r.flagged)).toHaveLength(1);
-    const { user } = await registerUser(db, { username: "badref", email: "badref@example.com", password: goodPassword, ref: "NOPE1234" });
+    const { user } = await registerUser(db, { username: "badref", email: "badref@example.com", password: goodPassword, ref: "NOPE1234" }, publicTermsContext);
     expect(user.referredByUserId).toBeNull();
   });
 });
@@ -65,13 +72,13 @@ describe("developer accounts", () => {
   }
   const dev = async (slot: number, email: string) => {
     const token = await issue(slot, email);
-    return registerUser(db, { username: `dev_${email.split("@")[0]}`, email, password: goodPassword }, { developerInviteCode: token, env });
+    return registerUser(db, { username: `dev_${email.split("@")[0]}`, email, password: goodPassword }, { ...developerTermsContext, developerInviteCode: token, env });
   };
 
   it("rejects wrong, expired and email-mismatched invitations", async () => {
     const token = await issue(1, "owner@example.com");
-    await expect(registerUser(db, { username: "bad_invite", email: "owner@example.com", password: goodPassword }, { developerInviteCode: "wrong-token-value-that-is-long-enough-to-pass-format", env })).rejects.toMatchObject({ code: "invalid_invite" });
-    await expect(registerUser(db, { username: "wrong_email", email: "stranger@example.com", password: goodPassword }, { developerInviteCode: token, env })).rejects.toMatchObject({ code: "invalid_invite" });
+    await expect(registerUser(db, { username: "bad_invite", email: "owner@example.com", password: goodPassword }, { ...developerTermsContext, developerInviteCode: "wrong-token-value-that-is-long-enough-to-pass-format", env })).rejects.toMatchObject({ code: "invalid_invite" });
+    await expect(registerUser(db, { username: "wrong_email", email: "stranger@example.com", password: goodPassword }, { ...developerTermsContext, developerInviteCode: token, env })).rejects.toMatchObject({ code: "invalid_invite" });
     await db.update(schema.developerSlots).set({ inviteExpiresAt: new Date(Date.now() - 1000) }).where(eq(schema.developerSlots.slot, 1));
     await expect(registerUser(db, { username: "expired", email: "owner@example.com", password: goodPassword }, { developerInviteCode: token, env })).rejects.toMatchObject({ code: "invalid_invite" });
   });
@@ -87,8 +94,8 @@ describe("developer accounts", () => {
     }
     const slots = await db.select().from(schema.developerSlots);
     expect(slots.filter((slot) => slot.claimedByUserId)).toHaveLength(5);
-    await expect(registerUser(db, { username: "dev_sixth", email: "d5@example.com", password: goodPassword }, { developerInviteCode: tokenFor(6), env })).rejects.toMatchObject({ code: "invalid_invite" });
-    await expect(registerUser(db, { username: "replay", email: "replay@example.com", password: goodPassword }, { developerInviteCode: tokenFor(1), env })).rejects.toMatchObject({ code: "invalid_invite" });
+    await expect(registerUser(db, { username: "dev_sixth", email: "d5@example.com", password: goodPassword }, { ...developerTermsContext, developerInviteCode: tokenFor(6), env })).rejects.toMatchObject({ code: "invalid_invite" });
+    await expect(registerUser(db, { username: "replay", email: "replay@example.com", password: goodPassword }, { ...developerTermsContext, developerInviteCode: tokenFor(1), env })).rejects.toMatchObject({ code: "invalid_invite" });
   });
 
   it("refuses an allowlist larger than five", () => {
