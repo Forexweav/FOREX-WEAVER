@@ -84,11 +84,11 @@ export default async function AdminDashboard() {
           <Link href="/admin/users" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">User directory <span className="block text-xs text-slate-400">Accounts &amp; access →</span></Link>
           <Link href="/admin/operations" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Operations <span className="block text-xs text-slate-400">Platform status →</span></Link>
           <Link href="/admin/risk-safety" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Risk &amp; safety <span className="block text-xs text-slate-400">Safety overview →</span></Link>
-          <Link href="/admin/users" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Developer access <span className="block text-xs text-slate-400">Manage team →</span></Link>
+          <Link href="#developer-slots" className="rounded-xl border border-white/15 bg-white/5 p-3 text-sm hover:bg-white/10">Developer access <span className="block text-xs text-slate-400">Manage team →</span></Link>
         </div>
       </section>
 
-      <section className="card mt-4">
+      <section id="developer-slots" className="card mt-4 scroll-mt-4">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Restricted team access</p><h2 className="text-lg font-bold">Developer slots 1–5</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Five permanent developer places in total. Developer 1 is the sole Super Admin; Developers 2–5 have restricted access. Each invitation is unique, slot-bound, expires after 7 days and can be used once.</p></div><span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold dark:bg-slate-800">{developerSlotRows.filter((x) => x.claimedByUserId).length}/5 claimed</span></div>
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
           {developerSlotRows.map((slot) => <article key={slot.slot} className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
